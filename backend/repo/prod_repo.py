@@ -4,7 +4,7 @@ from .query.prod_qry import (
     GET_PRODUCT_BY_LOCATION_ZONE_BIN,
     GET_LOCATION_BY_PRODUCT,
     GET_ALL_PRODUCTS,
-    GET_PRODUCTS_BY_OUT_OF_STOCK,
+    GET_PRODUCTS_BY_STOCK_STATUS,
     GET_CUR_STOCK_BY_ID_FOR_UPDATE,
     IST_OUTBOUND,
     IST_INBOUND,
@@ -171,12 +171,12 @@ def get_all_products_repo(conn):
 
 
 
-def get_products_by_out_of_stock_repo(conn, status):
+def get_products_by_stock_status_repo(conn, status):
     cursor = conn.cursor()
     try:
         # Execute query
         rows = cursor.execute(
-            GET_PRODUCTS_BY_OUT_OF_STOCK,
+            GET_PRODUCTS_BY_STOCK_STATUS,
             (status,)).fetchall()
 
         # Setting model
