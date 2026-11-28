@@ -11,6 +11,7 @@ from services.prod_svc import (
     get_product_by_location_zone_bin_svc, 
     get_location_by_product_svc,
     get_all_products_svc,
+    get_products_by_stock_status_svc,
     stock_transfer_svc
 )
 
@@ -221,6 +222,54 @@ def get_all_products_api():
 
         return jsonify({
             "status": "success",
+            "products": [prod.to_dict() for prod in result]
+        }), 200
+
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
+
+
+
+# Low stock api
+@product_bp.route('/api/products/low_stock', methods=['GET'])
+@jwt_required()
+def get_low_stock_api():
+    return _get_products_by_status("Low Stock")
+
+
+# Out of stock api
+@product_bp.route('/api/products/out_of_stock', methods=['GET'])
+@jwt_required()
+def get_out_of_stock_api():
+    return _get_products_by_status("Out of Stock")
+
+
+def _get_products_by_status(stock_status):
+    # Check for access
+    claims = get_jwt()
+    if claims.get("role") == "user":
+        return jsonify({
+            "status": "error",
+            "data": "Forbidden"
+        }), 403
+
+    try:
+        success, result = get_products_by_stock_status_svc(stock_status)
+
+        if not success:
+            return jsonify({
+                "status": "error",
+                "data": result
+            }), 409
+
+        return jsonify({
+            "status": "success",
+            "count": len(result),
             "products": [prod.to_dict() for prod in result]
         }), 200
 
