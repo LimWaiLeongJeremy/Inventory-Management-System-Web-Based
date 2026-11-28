@@ -5,7 +5,7 @@ from repo.prod_repo import (
     get_product_by_location_zone_bin_repo, 
     get_location_by_product_id_repo,
     get_all_products_repo,
-    get_products_by_out_of_stock_repo,
+    get_products_by_stock_status_repo,
     get_current_stock_by_id_repo,
     ist_outbound_repo,
     ist_inbound_repo,
@@ -166,10 +166,10 @@ def get_all_products_svc():
 
 
 
-def get_products_by_out_of_stock_svc(status):
+def get_products_by_stock_status_svc(status):
     conn = get_db_connection()
     try:
-        status, result = get_products_by_out_of_stock_repo(conn, status)
+        status, result = get_products_by_stock_status_repo(conn, status)
 
         # Empty list is valid (no products in this status)
         return status, result
