@@ -230,7 +230,7 @@ GET_ALL_PRODUCTS = """
 
 # Get products filtered by stock status (Low Stock / Out of Stock)
 # Quantity is totalled across all locations per product
-GET_PRODUCTS_BY_OUT_OF_STOCK = """
+GET_PRODUCTS_BY_STOCK_STATUS = """
     SELECT *
     FROM (
         SELECT
