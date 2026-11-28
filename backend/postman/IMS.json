@@ -6,49 +6,782 @@
   },
   "item": [
     {
-      "name": "Create user",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/user/create",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "user",
-            "create"
-          ],
-          "query": [],
-          "variable": []
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"adam\",\n  \"password\": \"adamadam\",\n  \"fullname\": \"adam adam\", \n  \"role\": \"user\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [
+      "name": "Employee",
+      "item": [
         {
-          "name": "200 Response",
-          "originalRequest": {
+          "name": "Get Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/location",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "location"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/location",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "location"
+                  ],
+                  "query": [],
+                  "variable": []
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get Product by Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/:location/:zone_id/:bin_id",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                ":location",
+                ":zone_id",
+                ":bin_id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "bin_id",
+                  "value": "95"
+                },
+                {
+                  "key": "zone_id",
+                  "value": "8"
+                },
+                {
+                  "key": "location",
+                  "value": "WH-001"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Stock transfer",
+          "request": {
             "method": "POST",
             "header": [],
+            "description": "",
             "url": {
-              "raw": "{{baseUrl}}/api/user/create",
-              "protocol": "",
+              "raw": "http://127.0.0.1:5000/api/product/transfer/",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "transfer",
+                ""
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get out of stock product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/low/stock",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "low",
+                "stock"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get bin by Zone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/:location/:zone",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                ":location",
+                ":zone"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "zone",
+                  "value": "8"
+                },
+                {
+                  "key": "location",
+                  "value": "WH-001"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/location",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "location"
+                  ],
+                  "query": [],
+                  "variable": []
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get Zone by Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/:location/zone",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                ":location",
+                "zone"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "location",
+                  "value": "WH-001"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/location",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "location"
+                  ],
+                  "query": [],
+                  "variable": []
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supervisor",
+      "item": [
+        {
+          "name": "Get Location by Product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/:product_barcode/summary",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                ":product_barcode",
+                "summary"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "product_barcode",
+                  "value": "71"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/product/:product_name/summary",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "product",
+                    ":product_name",
+                    "summary"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "product_name",
+                      "value": "wireless mouse"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get low stock product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/low/stock",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "low",
+                "stock"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get out of stock product ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/low/stock",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "low",
+                "stock"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get All Product and Stock Stauts ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/all_products",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "all_products"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get low stock product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/low/stock",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "low",
+                "stock"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Stock transfer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/transfer/",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "transfer",
+                ""
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/user/create",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
               ],
               "path": [
                 "api",
@@ -60,7 +793,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"username\": \"adam\",\n  \"password\": \"adamadam\",\n  \"fullname\": \"adam adam\", \n  \"role\": \"user\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -68,201 +801,43 @@
               }
             }
           },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get Location by Product",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/product/:product_name/summary",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "product",
-            ":product_name",
-            "summary"
-          ],
-          "query": [],
-          "variable": [
+          "response": [
             {
-              "key": "product_name",
-              "value": "wireless mouse"
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/create",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "create"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
             }
           ]
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/product/:product_name/summary",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "product",
-                ":product_name",
-                "summary"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "product_name",
-                  "value": "wireless mouse"
-                }
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get Location",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/location",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "location"
-          ],
-          "query": [],
-          "variable": []
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/location",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "location"
-              ],
-              "query": [],
-              "variable": []
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get Product by Location",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/product/:location/:zone_id/:bin_id",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "product",
-            ":location",
-            ":zone_id",
-            ":bin_id"
-          ],
-          "query": [],
-          "variable": [
-            {
-              "key": "bin_id",
-              "value": "79"
-            },
-            {
-              "key": "zone_id",
-              "value": "7"
-            },
-            {
-              "key": "location",
-              "value": "WH-001"
-            }
-          ]
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations/:location/products",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                ":location",
-                "products"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "location",
-                  "value": "basement 1"
-                }
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
         }
       ]
     },
@@ -302,316 +877,24 @@
           }
         }
       },
-      "response": [
+      "event": [
         {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/user/login",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "user",
-                "login"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get Zone by Location",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/:location/zone",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            ":location",
-            "zone"
-          ],
-          "query": [],
-          "variable": [
-            {
-              "key": "location",
-              "value": "WH-001"
-            }
-          ]
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/location",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "location"
-              ],
-              "query": [],
-              "variable": []
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get bin by Zone",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/:location/:zone",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            ":location",
-            ":zone"
-          ],
-          "query": [],
-          "variable": [
-            {
-              "key": "zone",
-              "value": "7"
-            },
-            {
-              "key": "location",
-              "value": "WH-001"
-            }
-          ]
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/location",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "location"
-              ],
-              "query": [],
-              "variable": []
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get low stock product",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/product/low/stock",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "product",
-            "low",
-            "stock"
-          ],
-          "query": [],
-          "variable": []
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations/:location/products",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                ":location",
-                "products"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "location",
-                  "value": "basement 1"
-                }
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get out of stock product ",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/product/low/stock",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "product",
-            "low",
-            "stock"
-          ],
-          "query": [],
-          "variable": []
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations/:location/products",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                ":location",
-                "products"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "location",
-                  "value": "basement 1"
-                }
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Stock transfer",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/product/transfer/",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "product",
-            "transfer",
-            ""
-          ],
-          "query": [],
-          "variable": []
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "if (pm.response.code === 200 && body.access_token) {",
+              "    pm.variables.set(\"access_token\", body.access_token);",
+              "    console.log(\"Token saved successfully\");",
+              "}"
+            ]
           }
         }
-      },
+      ],
       "response": [
         {
           "name": "200 Response",
@@ -640,64 +923,6 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "header": [],
-          "cookie": [],
-          "body": ""
-        }
-      ]
-    },
-    {
-      "name": "Get All Product and Stock Stauts ",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "description": "",
-        "url": {
-          "raw": "http://127.0.0.1:5000/api/all_products",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1:5000"
-          ],
-          "path": [
-            "api",
-            "all_products"
-          ],
-          "query": [],
-          "variable": []
-        }
-      },
-      "response": [
-        {
-          "name": "200 Response",
-          "originalRequest": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations/:location/products",
-              "protocol": "",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                ":location",
-                "products"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "location",
-                  "value": "basement 1"
-                }
-              ]
             }
           },
           "status": "OK",
@@ -714,6 +939,11 @@
       "key": "baseUrl",
       "value": "",
       "type": "default"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "default"
     }
   ],
   "auth": {
@@ -721,7 +951,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc5NTUyMTkzMSwianRpIjoiNTRlYjlhOGUtN2NiNC00OGM2LWEyNTAtMjdmNmUyNGU2ODEyIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IjMyIiwibmJmIjoxNzk1NTIxOTMxLCJjc3JmIjoiY2M5YTExNDYtMzA2Yy00OTUyLTk5MTMtNDgxOWZhMzc3NjQ1IiwiZXhwIjoxNzk1NTIyODMxLCJyb2xlIjoidXNlciJ9.AdOpIypWkcipeG1UJVV3pK-urX48oJniroQ_ln1fHxU",
+        "value": "{{access_token}}",
         "type": "string"
       }
     ]
