@@ -186,3 +186,22 @@ def get_products_by_out_of_stock_repo(conn, status):
         return True, products
     finally:
         cursor.close()
+
+
+def get_location_by_product_id_repo(conn, product_barcode):
+    cursor = conn.cursor()
+    try:
+        # Execute query
+        rows = cursor.execute(
+            GET_LOCATION_BY_PRODUCT, 
+            (
+                product_barcode,
+            ))
+
+        # Setting model
+        columns = [desc[0] for desc in cursor.description]
+        products = [Product.from_row(columns, row) for row in rows]
+
+        return True, products
+    finally:
+        cursor.close()
