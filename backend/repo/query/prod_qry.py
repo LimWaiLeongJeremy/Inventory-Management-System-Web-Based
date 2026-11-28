@@ -50,16 +50,18 @@ GET_LOCATION_BY_PRODUCT = """
         b.zone_id zone, 
         st.bin_id bin
     FROM 
-        stock_levels st
-    JOIN 
-        products p ON p.barcode = st.product_id
-    JOIN 
-        locations l ON l.id = st.location_id
-    -- LEFT JOIN: bin_id is optional in stock_levels
-    LEFT JOIN 
-        bins b ON b.id = st.bin_id
+        stock_levels st, 
+        products p, 
+        locations l, 
+        bins b 
     WHERE 
-        p.name ILIKE %s
+		p.barcode = st.product_id
+	AND
+		l.id = st.location_id
+	AND
+		b.id = st.bin_id
+	AND
+        p.barcode = %s
     ORDER BY 
         l.code
     ;
