@@ -202,6 +202,69 @@ def outbound_svc(
     finally:
         conn.close() 
 
+# Inbound
+def inbound_svc(
+    to_location_id,
+    product_barcode,
+    quantity,
+    bin_id,
+    reference,
+    note,
+    user_id
+):
+    conn = get_db_connection()
+    try:
+        # Get and lock product 
+        source_exists, pre_in_result = get_current_stock_by_id_repo(
+            conn, to_location_id, product_barcode)
+        # Check if data exists
+        if not source_exists:
+            return source_exists, "Invalid product"
+
+        # insert outbound record
+        ist_in_success = ist_inbound_repo(
+            conn, quantity, product_barcode, to_location_id, bin_id)
+        if not ist_in_success:
+            conn.rollback()
+            return ist_in_success, "Inbound failed"
+        post_in_updated, post_in_result = get_current_stock_by_id_repo(
+            conn, to_location_id, product_barcode)
+
+        ist_txn_logs_success = ist_txn_logs_repo(
+            conn,
+            "IN",
+            product_barcode,
+            None,
+            to_location_id,
+            quantity,
+            reference,
+            note,
+            user_id
+        )
+
+        if not ist_txn_logs_success:
+            conn.rollback()
+            return False, "Insert transaction log failed"
+
+        result = {
+            "pre_inbound": [stk.to_dict() for stk in pre_in_result],
+            "post_inbound": [stk.to_dict() for stk in post_in_result],
+            # TODO
+            # Remove log status after testing
+            "logs": ist_txn_logs_success
+        }
+        # TODO
+        # Change to commit
+        conn.rollback()
+        return True, result
+    # Raise exception if failed
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close() 
+
 
 def get_location_by_product_svc(product_barcode):
     conn = get_db_connection()
