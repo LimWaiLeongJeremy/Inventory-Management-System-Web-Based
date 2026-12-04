@@ -9,7 +9,7 @@ from .query.prod_qry import (
     IST_OUTBOUND,
     IST_INBOUND,
     IST_TXN_LOGS,
-    GET_TRANSFER_ELIGIBILITY
+    GET_STOCK_OUT_ELIGIBILITY
 )
 
 from models.prod_model import (
@@ -136,12 +136,12 @@ def ist_txn_logs_repo(
 
 
 
-def get_product_transfer_eligibility_repo(conn, quantity, location_id, product_barcode):
+def get_product_stock_out_eligibility_repo(conn, quantity, location_id, product_barcode):
     cursor = conn.cursor()
     try:
         # Execute query
         status = cursor.execute(
-            GET_TRANSFER_ELIGIBILITY, 
+            GET_STOCK_OUT_ELIGIBILITY, 
             (quantity, location_id, product_barcode,)).fetchone()[0]
 
         return status if status else False
