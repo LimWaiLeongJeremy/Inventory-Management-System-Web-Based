@@ -145,7 +145,7 @@ IST_TXN_LOGS = """
     );
 """
 # Check transfer eligibility
-GET_TRANSFER_ELIGIBILITY = """
+GET_STOCK_OUT_ELIGIBILITY = """
     SELECT 
 		CASE
 	        WHEN COALESCE(st.quantity, 0) < %s
