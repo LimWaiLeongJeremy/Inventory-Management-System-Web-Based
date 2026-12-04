@@ -219,7 +219,7 @@ def inbound_svc(
             conn, to_location_id, product_barcode)
         # Check if data exists
         if not source_exists:
-            return source_exists, "Invalid product"
+            return source_exists, "Invalid product, please add the product to the database."
 
         # insert outbound record
         ist_in_success = ist_inbound_repo(
