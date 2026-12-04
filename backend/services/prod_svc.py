@@ -10,7 +10,7 @@ from repo.prod_repo import (
     ist_outbound_repo,
     ist_inbound_repo,
     ist_txn_logs_repo,
-    get_product_transfer_eligibility_repo
+    get_product_stock_out_eligibility_repo
 )
 
 
@@ -57,8 +57,8 @@ def stock_transfer_svc(
         if not source_exists:
             return source_exists, "Invalid product"
         
-            # Check for transfer eligibility
-        eligible = get_product_transfer_eligibility_repo(
+        # Check for stock eligibility
+        eligible = get_product_stock_out_eligibility_repo(
             conn,
             quantity,
             from_location_id,
