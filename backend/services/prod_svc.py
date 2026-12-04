@@ -10,7 +10,8 @@ from repo.prod_repo import (
     ist_outbound_repo,
     ist_inbound_repo,
     ist_txn_logs_repo,
-    get_product_stock_out_eligibility_repo
+    get_product_stock_out_eligibility_repo,
+    del_stock_repo
 )
 
 
@@ -264,6 +265,53 @@ def inbound_svc(
         raise
     finally:
         conn.close() 
+
+
+def del_stock_svc(product_barcode, location_id, reference, note, user_id):
+    conn = get_db_connection()
+    try:
+        # Get and lock product 
+        source_exists, pre_del_result = get_current_stock_by_id_repo(
+            conn, location_id, product_barcode)
+        # Check if data exists
+        if not source_exists:
+            return source_exists, "Invalid product"
+        # Check if stock quantity is 0
+        if pre_del_result[0].quantity != 0:
+            return False, "Product still have stock, please make sure product is out of stock before deleting."
+        
+        del_success = del_stock_repo(conn, product_barcode, location_id)
+        if not del_success:
+            conn.rollback()
+            return del_success, "Deletion failed"
+
+        ist_txn_logs_success = ist_txn_logs_repo(
+            conn,
+            "OUT",
+            product_barcode,
+            location_id,
+            None,
+            # TODO
+            # Change DB constrain
+            # pre_del_result[0].quantity,
+            1,
+            reference,
+            note,
+            user_id
+        )
+
+        # TODO
+        # Change to commit
+        conn.rollback()
+        return del_success
+      # Raise exception if failed
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close() 
+
 
 
 def get_location_by_product_svc(product_barcode):
