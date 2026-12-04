@@ -125,6 +125,80 @@ def stock_transfer_svc(
 
 
 
+# Outbound
+def outbound_svc(
+        from_location_id,
+        product_barcode,
+        quantity,
+        reference,
+        note,
+        user_id
+    ):
+    conn = get_db_connection()
+    try:
+        # Get and lock product 
+        source_exists, pre_out_result = get_current_stock_by_id_repo(
+            conn, from_location_id, product_barcode)
+        # Check if data exists
+        if not source_exists:
+            return source_exists, "Invalid product"
+        
+        # Check for stock eligibility
+        eligible = get_product_stock_out_eligibility_repo(
+            conn,
+            quantity,
+            from_location_id,
+            product_barcode
+        )
+        if not eligible:
+            return False, (
+                f"Not enough stock for product ID:{product_barcode} "
+                f"at location ID:{from_location_id}"
+            )
+
+        # insert outbound record
+        ist_out_success = ist_outbound_repo(
+            conn, quantity, product_barcode, from_location_id)
+        if not ist_out_success:
+            conn.rollback()
+            return ist_out_success, "Outbound failed"
+        post_out_updated, post_out_result = get_current_stock_by_id_repo(
+            conn, from_location_id, product_barcode)
+
+        ist_txn_logs_success = ist_txn_logs_repo(
+            conn,
+            "OUTBOUND",
+            product_barcode,
+            from_location_id,
+            to_location_id,
+            quantity,
+            reference,
+            note,
+            user_id
+        )
+
+        if not ist_txn_logs_success:
+            conn.rollback()
+            return False, "Insert transaction log failed"
+
+        result = {
+            "pre_outbound": [stk.to_dict() for stk in pre_out_result],
+            "post_outbound": [stk.to_dict() for stk in post_out_result],
+            "logs": ist_txn_logs_success
+        }
+        # TODO
+        # Change to commit
+        conn.rollback()
+        return True, result
+    # Raise exception if failed
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close() 
+
+
 def get_location_by_product_svc(product_barcode):
     conn = get_db_connection()
     try:
