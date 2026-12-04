@@ -237,7 +237,7 @@ def inbound_api():
         }), 400
 
     # retriving datas
-    from_location_id = data.get('from_location_id', "")
+    to_location_id = data.get('to_location_id', "")
     product_barcode = data.get('product_barcode', "")
     quantity = data.get('quantity', "")
     bin_id = data.get('bin_id', "")
@@ -246,7 +246,7 @@ def inbound_api():
     user_id = get_jwt_identity()
 
     # validate json value
-    if not isinstance(from_location_id, int) or not from_location_id:
+    if not isinstance(to_location_id, int) or not to_location_id:
         return jsonify({
             "status": "error",
             "data": "source location cannot be empty"
@@ -272,7 +272,7 @@ def inbound_api():
     
     try:
         success, stock_level = inbound_svc(
-            from_location_id, 
+            to_location_id, 
             product_barcode, 
             quantity, 
             bin_id,
