@@ -167,10 +167,10 @@ def outbound_svc(
 
         ist_txn_logs_success = ist_txn_logs_repo(
             conn,
-            "OUTBOUND",
+            "OUT",
             product_barcode,
             from_location_id,
-            to_location_id,
+            None,
             quantity,
             reference,
             note,
