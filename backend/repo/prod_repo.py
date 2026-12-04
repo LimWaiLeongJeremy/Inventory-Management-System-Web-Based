@@ -9,7 +9,8 @@ from .query.prod_qry import (
     IST_OUTBOUND,
     IST_INBOUND,
     IST_TXN_LOGS,
-    GET_STOCK_OUT_ELIGIBILITY
+    GET_STOCK_OUT_ELIGIBILITY,
+    DEL_STOCK
 )
 
 from models.prod_model import (
@@ -92,6 +93,25 @@ def ist_inbound_repo(conn, quantity, product_id, location_id, bin_id):
                 quantity,
                 bin_id
             ))
+
+        if cursor.rowcount > 0:
+            return True
+        return False
+    finally:
+        cursor.close()
+
+
+
+def del_stock_repo(conn, product_barcode, location_id):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            DEL_STOCK,
+            (
+                product_barcode,
+                location_id
+            )
+        )
 
         if cursor.rowcount > 0:
             return True
