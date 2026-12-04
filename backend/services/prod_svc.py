@@ -109,6 +109,8 @@ def stock_transfer_svc(
         result = {
             "source": [stk.to_dict() for stk in source_result],
             "destination": [stk.to_dict() for stk in dest_result],
+            # TODO
+            # Remove log status after testing
             "logs": ist_txn_logs_success
         }
         # TODO
@@ -184,6 +186,8 @@ def outbound_svc(
         result = {
             "pre_outbound": [stk.to_dict() for stk in pre_out_result],
             "post_outbound": [stk.to_dict() for stk in post_out_result],
+            # TODO
+            # Remove log status after testing
             "logs": ist_txn_logs_success
         }
         # TODO
