@@ -9,7 +9,8 @@ from .query.prod_qry import (
     IST_OUTBOUND,
     IST_INBOUND,
     IST_TXN_LOGS,
-    GET_TRANSFER_ELIGIBILITY
+    GET_STOCK_OUT_ELIGIBILITY,
+    DEL_STOCK
 )
 
 from models.prod_model import (
@@ -100,6 +101,25 @@ def ist_inbound_repo(conn, quantity, product_id, location_id, bin_id):
         cursor.close()
 
 
+
+def del_stock_repo(conn, product_barcode, location_id):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            DEL_STOCK,
+            (
+                product_barcode,
+                location_id
+            )
+        )
+
+        if cursor.rowcount > 0:
+            return True
+        return False
+    finally:
+        cursor.close()
+
+
 def ist_txn_logs_repo(
         conn, 
         types, 
@@ -136,12 +156,12 @@ def ist_txn_logs_repo(
 
 
 
-def get_product_transfer_eligibility_repo(conn, quantity, location_id, product_barcode):
+def get_product_stock_out_eligibility_repo(conn, quantity, location_id, product_barcode):
     cursor = conn.cursor()
     try:
         # Execute query
         status = cursor.execute(
-            GET_TRANSFER_ELIGIBILITY, 
+            GET_STOCK_OUT_ELIGIBILITY, 
             (quantity, location_id, product_barcode,)).fetchone()[0]
 
         return status if status else False

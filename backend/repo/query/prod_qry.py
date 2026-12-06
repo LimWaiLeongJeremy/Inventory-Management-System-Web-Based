@@ -119,6 +119,17 @@ IST_INBOUND = """
         bin_id = EXCLUDED.bin_id;
 """
 
+DEL_STOCK = """
+    DELETE FROM 
+        stock_levels st
+    WHERE 
+        st.product_id = %s
+    AND 
+        st.location_id = %s
+    AND 
+        st.quantity = 0;
+"""
+
 # Update logs
 IST_TXN_LOGS = """
     INSERT INTO transactions (
@@ -145,7 +156,7 @@ IST_TXN_LOGS = """
     );
 """
 # Check transfer eligibility
-GET_TRANSFER_ELIGIBILITY = """
+GET_STOCK_OUT_ELIGIBILITY = """
     SELECT 
 		CASE
 	        WHEN COALESCE(st.quantity, 0) < %s
