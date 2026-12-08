@@ -13,6 +13,7 @@ from repo.prod_repo import (
     get_product_stock_out_eligibility_repo,
     del_stock_repo,
     add_stock_repo,
+    get_product_detail_by_id_repo,
 )
 
 
@@ -411,5 +412,27 @@ def get_products_by_stock_status_svc(status):
         conn.rollback()
         traceback.print_exc()
         raise
+    finally:
+        conn.close()
+
+
+def get_product_detail_by_id_svc(product_barcode):
+    conn = get_db_connection()
+
+    print("prod svc")
+    print(product_barcode)
+    try:
+        status, product = get_product_detail_by_id_repo(conn, product_barcode)
+        # Check if products exist
+        if not status:
+            return status, product
+
+        return status, product
+
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+
     finally:
         conn.close()
