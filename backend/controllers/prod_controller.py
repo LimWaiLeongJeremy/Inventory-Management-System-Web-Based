@@ -17,6 +17,8 @@ from services.prod_svc import (
     inbound_svc,
     del_stock_svc,
     add_stock_svc,
+    get_product_detail_by_id_svc,
+
 )
 
 # ========== Create blueprint ==========
@@ -498,6 +500,39 @@ def get_loc_by_prod_api(product_barcode):
 
 
 
+@product_bp.route('/api/product/<int:product_barcode>/detail', methods=['GET'])
+@jwt_required()
+def get_prod_detail_by_id_api(product_barcode):
+    # validate json value
+    if not isinstance(product_barcode, int) or not product_barcode:
+        return jsonify({
+            "status": "error",
+            "data": "product cannot be empty"
+        }), 400
+    try:
+        success, result = get_product_detail_by_id_svc(product_barcode)
+        print("prod cont")
+        print(result)
+
+        products = [prod.to_dict() for prod in result]
+
+        if not success:
+                return jsonify({
+                    "status": "error",
+                    "data": result
+                }),409
+        return jsonify({
+            'status': "success",
+            'product': products
+        }), 200
+
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
 
 
 @product_bp.route('/api/all_products', methods=['GET'])
