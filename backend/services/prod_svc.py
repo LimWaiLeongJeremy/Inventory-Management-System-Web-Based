@@ -11,7 +11,8 @@ from repo.prod_repo import (
     ist_inbound_repo,
     ist_txn_logs_repo,
     get_product_stock_out_eligibility_repo,
-    del_stock_repo
+    del_stock_repo,
+    add_stock_repo,
 )
 
 
@@ -309,6 +310,47 @@ def del_stock_svc(product_barcode, location_id, reference, note, user_id):
     finally:
         conn.close() 
 
+
+def add_stock_svc(product_barcode, location_id, quantity, bin_id, reference, note, user_id):
+    # TODO
+    # Add logic to add into product table
+    conn = get_db_connection()
+    try:
+        # Get and lock product 
+        source_exists, pre_del_result = get_current_stock_by_id_repo(
+            conn, location_id, product_barcode)
+        # Check if data exists
+        if source_exists:
+            return not source_exists, "Stock already existed"
+        
+        add_success = add_stock_repo(conn, product_barcode, location_id, quantity, bin_id)
+        if not add_success:
+            conn.rollback()
+            return del_success, "Add failed"
+
+        ist_txn_logs_success = ist_txn_logs_repo(
+            conn,
+            "ADJUSTMENT",
+            product_barcode,
+            None,
+            location_id,
+            quantity,
+            reference,
+            note,
+            user_id
+        )
+
+        # TODO
+        # Change to commit
+        conn.rollback()
+        return add_success, "Product added successfully"
+      # Raise exception if failed
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close() 
 
 
 def get_location_by_product_svc(product_barcode):
