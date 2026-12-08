@@ -12,12 +12,15 @@ from .query.prod_qry import (
     GET_STOCK_OUT_ELIGIBILITY,
     DEL_STOCK,
     ADD_STOCK,
+    GET_PRODUCT_DETAIL_BY_ID,
+    UDT_PRODUCT_DETAIL_BY_ID,
 )
 
 from models.prod_model import (
     Product,
     Stocks,
-    Stock_Level
+    Stock_Level,
+    Product_Detail,
 )
 
 def get_product_by_location_zone_bin_repo(
@@ -247,5 +250,24 @@ def get_location_by_product_id_repo(conn, product_barcode):
         products = [Product.from_row(columns, row) for row in rows]
 
         return True, products
+    finally:
+        cursor.close()
+
+
+def get_product_detail_by_id_repo(conn, product_barcode):
+    cursor = conn.cursor()
+    print("prod repo")
+    print(product_barcode)
+    try:
+        cursor.execute(GET_PRODUCT_DETAIL_BY_ID,(product_barcode,))
+
+        rows = cursor.fetchall()
+        columns = [column[0] for column in cursor.description]
+        product = [Product_Detail.from_row(columns, row) for row in rows]
+        print(product)
+        if not product:
+            return False, "Product not found"
+
+        return True, product
     finally:
         cursor.close()
