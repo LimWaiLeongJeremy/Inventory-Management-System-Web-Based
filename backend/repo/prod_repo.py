@@ -10,7 +10,8 @@ from .query.prod_qry import (
     IST_INBOUND,
     IST_TXN_LOGS,
     GET_STOCK_OUT_ELIGIBILITY,
-    DEL_STOCK
+    DEL_STOCK,
+    ADD_STOCK,
 )
 
 from models.prod_model import (
@@ -118,6 +119,27 @@ def del_stock_repo(conn, product_barcode, location_id):
         return False
     finally:
         cursor.close()
+
+
+def add_stock_repo(conn, product_barcode, location_id, quantity, bin_id):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            ADD_STOCK,
+            (
+                product_barcode,
+                location_id,
+                quantity,
+                bin_id
+            )
+        )
+
+        if cursor.rowcount > 0:
+            return True
+        return False
+    finally:
+        cursor.close()
+    
 
 
 def ist_txn_logs_repo(
