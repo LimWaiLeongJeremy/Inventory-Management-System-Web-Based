@@ -144,7 +144,10 @@ CREATE TABLE public.transactions (
     user_id          bigint       NOT NULL REFERENCES public.users (id),
     created_at       timestamptz  NOT NULL DEFAULT now(),
     CONSTRAINT ck_txn_type CHECK (type IN ('IN', 'OUT', 'TRANSFER', 'ADJUSTMENT')),
-    CONSTRAINT ck_txn_qty_pos CHECK (quantity > 0),
+    CONSTRAINT ck_txn_qty_pos CHECK (
+            (type = 'ADJUSTMENT' AND quantity >= 0)
+        OR  (type <> 'ADJUSTMENT' AND quantity > 0)
+    ),
     CONSTRAINT ck_txn_locations CHECK (
            (type = 'IN'         AND from_location_id IS NULL     AND to_location_id IS NOT NULL)
         OR (type = 'OUT'        AND from_location_id IS NOT NULL AND to_location_id IS NULL)
