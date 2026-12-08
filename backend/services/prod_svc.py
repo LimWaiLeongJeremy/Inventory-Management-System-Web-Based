@@ -287,14 +287,11 @@ def del_stock_svc(product_barcode, location_id, reference, note, user_id):
 
         ist_txn_logs_success = ist_txn_logs_repo(
             conn,
-            "OUT",
+            "ADJUSTMENT",
             product_barcode,
             location_id,
             None,
-            # TODO
-            # Change DB constrain
-            # pre_del_result[0].quantity,
-            1,
+            0,
             reference,
             note,
             user_id
