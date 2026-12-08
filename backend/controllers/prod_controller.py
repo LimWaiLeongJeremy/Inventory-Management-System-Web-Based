@@ -15,7 +15,8 @@ from services.prod_svc import (
     stock_transfer_svc,
     outbound_svc,
     inbound_svc,
-    del_stock_svc
+    del_stock_svc,
+    add_stock_svc,
 )
 
 # ========== Create blueprint ==========
@@ -369,6 +370,90 @@ def del_stock_api():
             "data": "Internal server error"
         }), 500
 
+
+@product_bp.route('/api/product/add', methods=['POST'])
+@jwt_required()
+def add_stock_api():
+    # Check for access 
+    claims = get_jwt()
+    if claims.get("role") == "user":
+        return jsonify({
+            "status": "error",
+            "data": "Forbidden"
+        }), 403
+
+    # get data from body
+    data = request.get_json()  
+
+    # Validate if body has content
+    if data is None:
+        return jsonify({
+            "status": "error",
+            "data": "Invalid or missing JSON data"
+        }), 400
+
+    # retriving datas
+    location_id = data.get('location_id', "")
+    product_barcode = data.get('product_barcode', "")
+    quantity = data.get('quantity', "")
+    bin_id = data.get('bin_id', "")
+    reference = data.get('reference', "")
+    note = data.get('note', "")
+    user_id = get_jwt_identity()
+
+    # validate json value
+    if not isinstance(location_id, int) or not location_id:
+        return jsonify({
+            "status": "error",
+            "data": "source location cannot be empty"
+        }), 400
+
+    if not isinstance(product_barcode, str) or not product_barcode:
+        return jsonify({
+            "status": "error",
+            "data": "product cannot be empty"
+        }), 400
+
+    if not isinstance(quantity, int):
+        return jsonify({
+            "status": "error",
+            "data": "quantity cannot be empty"
+        }), 400
+
+    if not isinstance(bin_id, int) or not bin_id:
+        return jsonify({
+            "status": "error",
+            "data": "bin id cannot be empty"
+        }), 400
+
+    try:
+        success, add_msg = add_stock_svc(
+            product_barcode, 
+            location_id, 
+            quantity, 
+            bin_id,
+            reference,
+            note,
+            user_id
+        )
+
+        if not success:
+            return jsonify({
+                "status": "error",
+                "data": add_msg
+            }),409
+        return jsonify({
+            'status': "success",
+            'stock_level': add_msg
+        }), 200
+
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
 
 @product_bp.route('/api/product/<int:product_barcode>/summary', methods=['GET'])
 @jwt_required()
