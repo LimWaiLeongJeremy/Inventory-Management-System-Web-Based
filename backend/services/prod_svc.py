@@ -214,6 +214,9 @@ def inbound_svc(
     note,
     user_id
 ):
+# TODO
+# Check on front end if produnt in product table,
+# can we create a new record in stock_levels using this method.
     conn = get_db_connection()
     try:
         # Get and lock product 
