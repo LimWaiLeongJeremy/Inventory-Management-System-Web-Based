@@ -238,16 +238,23 @@ GET_ALL_PRODUCTS = """
         COALESCE(STRING_AGG(DISTINCT b.code, ', '), '-') AS bin,
 
         CASE
-            WHEN COALESCE(SUM(sl.quantity), 0) <= 0
+            -- Any existing location has zero or negative stock
+            WHEN EXISTS (
+                SELECT 1
+                FROM stock_levels sl2
+                WHERE sl2.product_id = p.barcode
+                GROUP BY sl2.location_id
+                HAVING SUM(sl2.quantity) <= 0
+            )
                 THEN 'Out of Stock'
 
+            -- Any existing location has low stock
             WHEN EXISTS (
                 SELECT 1
                 FROM stock_levels sl2
                 WHERE sl2.product_id = p.barcode
                 GROUP BY sl2.location_id
                 HAVING SUM(sl2.quantity) <= p.reorder_level
-                   AND SUM(sl2.quantity) > 0
             )
                 THEN 'Low Stock'
 
