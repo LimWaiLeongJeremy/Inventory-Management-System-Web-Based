@@ -130,6 +130,18 @@ DEL_STOCK = """
         st.quantity = 0;
 """
 
+
+ADD_STOCK = """
+    INSERT INTO stock_levels (
+        product_id,
+        location_id,
+        quantity,
+        bin_id
+    )
+    VALUES (%s, %s, %s, %s);
+"""
+
+
 # Update logs
 IST_TXN_LOGS = """
     INSERT INTO transactions (
