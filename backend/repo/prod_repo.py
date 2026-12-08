@@ -58,6 +58,8 @@ def get_current_stock_by_id_repo(conn, location_id, product_barcode):
         columns = [desc[0] for desc in cursor.description]
         stock_Level = [Stock_Level.from_row(columns, row) for row in rows]
 
+        if not stock_Level:
+            return False, "No stock found"
         return True, stock_Level
     finally:
         cursor.close()
