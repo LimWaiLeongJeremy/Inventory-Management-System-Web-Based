@@ -269,6 +269,8 @@ def inbound_svc(
 
 
 def del_stock_svc(product_barcode, location_id, reference, note, user_id):
+    # TODO
+    # Add logic to delete from product table
     conn = get_db_connection()
     try:
         # Get and lock product 
