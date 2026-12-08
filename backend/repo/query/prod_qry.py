@@ -167,6 +167,36 @@ IST_TXN_LOGS = """
         %s
     );
 """
+
+# For populating the value when updating product
+GET_PRODUCT_DETAIL_BY_ID = """
+    SELECT 
+        p.barcode,
+        p.sku,
+        p.name,
+        p.category,
+        p.unit,
+        p.reorder_level 
+    FROM 
+        products p 
+    WHERE 
+        p.barcode = %s; 
+"""
+
+
+# Updating product detail
+UDT_PRODUCT_DETAIL_BY_ID = """
+    UPDATE products
+    SET
+        sku = %s,
+        name = %s,
+        category = %s,
+        unit = %s,
+        reorder_level = %s
+WHERE barcode = %s;
+"""
+
+
 # Check transfer eligibility
 GET_STOCK_OUT_ELIGIBILITY = """
     SELECT 
