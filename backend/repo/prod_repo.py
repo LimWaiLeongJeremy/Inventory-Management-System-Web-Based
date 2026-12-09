@@ -269,3 +269,32 @@ def get_product_detail_by_id_repo(conn, product_barcode):
         return True, product
     finally:
         cursor.close()
+
+
+def update_product_detail_by_id_repo(
+    conn,
+    sku,
+    name,
+    category,
+    unit,
+    reorder_level,
+    product_barcode
+):
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(UDT_PRODUCT_DETAIL_BY_ID,(
+            sku,
+            name,
+            category,
+            unit,
+            reorder_level,
+            product_barcode
+        ))
+
+        print("prod repo")
+        print(cursor.rowcount)
+
+        return cursor.rowcount > 0
+    finally:
+        cursor.close()
