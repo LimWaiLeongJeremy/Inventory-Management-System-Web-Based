@@ -290,6 +290,8 @@ GET_ALL_PRODUCTS = """
 
 # Get products filtered by stock status (Low Stock / Out of Stock)
 # Quantity is totalled across all locations per product
+# Stock status is checked individually at each location
+
 GET_PRODUCTS_BY_STOCK_STATUS = """
     SELECT *
     FROM (
@@ -305,8 +307,34 @@ GET_PRODUCTS_BY_STOCK_STATUS = """
             STRING_AGG(DISTINCT z.code, ', ') AS zone,
             STRING_AGG(DISTINCT b.code, ', ') AS bin,
             CASE
-                WHEN COALESCE(SUM(sl.quantity), 0) = 0 THEN 'Out of Stock'
-                WHEN COALESCE(SUM(sl.quantity), 0) <= p.reorder_level THEN 'Low Stock'
+                -- Product has no stock records
+                WHEN NOT EXISTS (
+                    SELECT 1
+                    FROM stock_levels sl2
+                    WHERE sl2.product_id = p.barcode
+                )
+                    THEN 'Out of Stock'
+
+                -- Any location has zero or negative stock
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM stock_levels sl2
+                    WHERE sl2.product_id = p.barcode
+                    GROUP BY sl2.location_id
+                    HAVING SUM(sl2.quantity) <= 0
+                )
+                    THEN 'Out of Stock'
+
+                -- Any location has low stock
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM stock_levels sl2
+                    WHERE sl2.product_id = p.barcode
+                    GROUP BY sl2.location_id
+                    HAVING SUM(sl2.quantity) <= p.reorder_level
+                )
+                    THEN 'Low Stock'
+
                 ELSE 'In Stock'
             END AS status
         FROM products p
