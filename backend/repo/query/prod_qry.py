@@ -130,6 +130,18 @@ DEL_STOCK = """
         st.quantity = 0;
 """
 
+
+ADD_STOCK = """
+    INSERT INTO stock_levels (
+        product_id,
+        location_id,
+        quantity,
+        bin_id
+    )
+    VALUES (%s, %s, %s, %s);
+"""
+
+
 # Update logs
 IST_TXN_LOGS = """
     INSERT INTO transactions (
@@ -155,6 +167,36 @@ IST_TXN_LOGS = """
         %s
     );
 """
+
+# For populating the value when updating product
+GET_PRODUCT_DETAIL_BY_ID = """
+    SELECT 
+        p.barcode,
+        p.sku,
+        p.name,
+        p.category,
+        p.unit,
+        p.reorder_level 
+    FROM 
+        products p 
+    WHERE 
+        p.barcode = %s; 
+"""
+
+
+# Updating product detail
+UDT_PRODUCT_DETAIL_BY_ID = """
+    UPDATE products
+    SET
+        sku = %s,
+        name = %s,
+        category = %s,
+        unit = %s,
+        reorder_level = %s
+WHERE barcode = %s;
+"""
+
+
 # Check transfer eligibility
 GET_STOCK_OUT_ELIGIBILITY = """
     SELECT 
@@ -196,16 +238,23 @@ GET_ALL_PRODUCTS = """
         COALESCE(STRING_AGG(DISTINCT b.code, ', '), '-') AS bin,
 
         CASE
-            WHEN COALESCE(SUM(sl.quantity), 0) <= 0
+            -- Any existing location has zero or negative stock
+            WHEN EXISTS (
+                SELECT 1
+                FROM stock_levels sl2
+                WHERE sl2.product_id = p.barcode
+                GROUP BY sl2.location_id
+                HAVING SUM(sl2.quantity) <= 0
+            )
                 THEN 'Out of Stock'
 
+            -- Any existing location has low stock
             WHEN EXISTS (
                 SELECT 1
                 FROM stock_levels sl2
                 WHERE sl2.product_id = p.barcode
                 GROUP BY sl2.location_id
                 HAVING SUM(sl2.quantity) <= p.reorder_level
-                   AND SUM(sl2.quantity) > 0
             )
                 THEN 'Low Stock'
 
