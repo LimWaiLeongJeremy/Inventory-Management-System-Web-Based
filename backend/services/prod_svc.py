@@ -418,9 +418,6 @@ def get_products_by_stock_status_svc(status):
 
 def get_product_detail_by_id_svc(product_barcode):
     conn = get_db_connection()
-
-    print("prod svc")
-    print(product_barcode)
     try:
         status, product = get_product_detail_by_id_repo(conn, product_barcode)
         # Check if products exist

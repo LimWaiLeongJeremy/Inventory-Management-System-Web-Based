@@ -511,9 +511,6 @@ def get_prod_detail_by_id_api(product_barcode):
         }), 400
     try:
         success, result = get_product_detail_by_id_svc(product_barcode)
-        print("prod cont")
-        print(result)
-
         products = [prod.to_dict() for prod in result]
 
         if not success:

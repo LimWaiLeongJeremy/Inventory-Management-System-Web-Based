@@ -256,8 +256,6 @@ def get_location_by_product_id_repo(conn, product_barcode):
 
 def get_product_detail_by_id_repo(conn, product_barcode):
     cursor = conn.cursor()
-    print("prod repo")
-    print(product_barcode)
     try:
         cursor.execute(GET_PRODUCT_DETAIL_BY_ID,(product_barcode,))
 
