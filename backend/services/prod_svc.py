@@ -14,6 +14,8 @@ from repo.prod_repo import (
     del_stock_repo,
     add_stock_repo,
     get_product_detail_by_id_repo,
+    update_product_detail_by_id_repo,
+
 )
 
 
@@ -426,6 +428,42 @@ def get_product_detail_by_id_svc(product_barcode):
 
         return status, product
 
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+
+    finally:
+        conn.close()
+
+    
+def update_product_detail_by_id_svc(
+    sku,
+    name,
+    category,
+    unit,
+    reorder_level,
+    product_barcode
+):
+
+    conn = get_db_connection()
+    try:
+        status = update_product_detail_by_id_repo(
+            conn,
+            sku,
+            name,
+            category,
+            unit,
+            reorder_level,
+            product_barcode
+        )
+
+        conn.commit()
+    
+        if not status:
+            return status, "Update failed"
+        return status, "uUpdate successful"
+    
     except Exception:
         conn.rollback()
         traceback.print_exc()
