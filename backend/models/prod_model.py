@@ -59,3 +59,21 @@ class Stock_Level:
 
     def to_dict(self):
         return asdict(self)
+
+
+@dataclass
+class Product_Detail:
+    barcode: int
+    sku: str
+    name: str
+    category: str
+    unit: str
+    reorder_level: int
+
+    # Method to set data from db to model
+    @classmethod
+    def from_row(cls, columns, row):
+        return cls(**dict(zip(columns, row)))
+
+    def to_dict(self):
+        return asdict(self)

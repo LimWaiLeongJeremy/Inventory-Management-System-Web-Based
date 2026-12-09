@@ -11,7 +11,11 @@ from repo.prod_repo import (
     ist_inbound_repo,
     ist_txn_logs_repo,
     get_product_stock_out_eligibility_repo,
-    del_stock_repo
+    del_stock_repo,
+    add_stock_repo,
+    get_product_detail_by_id_repo,
+    update_product_detail_by_id_repo,
+
 )
 
 
@@ -213,6 +217,9 @@ def inbound_svc(
     note,
     user_id
 ):
+# TODO
+# Check on front end if produnt in product table,
+# can we create a new record in stock_levels using this method.
     conn = get_db_connection()
     try:
         # Get and lock product 
@@ -268,6 +275,8 @@ def inbound_svc(
 
 
 def del_stock_svc(product_barcode, location_id, reference, note, user_id):
+    # TODO
+    # Add logic to delete from product table
     conn = get_db_connection()
     try:
         # Get and lock product 
@@ -287,14 +296,11 @@ def del_stock_svc(product_barcode, location_id, reference, note, user_id):
 
         ist_txn_logs_success = ist_txn_logs_repo(
             conn,
-            "OUT",
+            "ADJUSTMENT",
             product_barcode,
             location_id,
             None,
-            # TODO
-            # Change DB constrain
-            # pre_del_result[0].quantity,
-            1,
+            0,
             reference,
             note,
             user_id
@@ -312,6 +318,47 @@ def del_stock_svc(product_barcode, location_id, reference, note, user_id):
     finally:
         conn.close() 
 
+
+def add_stock_svc(product_barcode, location_id, quantity, bin_id, reference, note, user_id):
+    # TODO
+    # Add logic to add into product table
+    conn = get_db_connection()
+    try:
+        # Get and lock product 
+        source_exists, pre_del_result = get_current_stock_by_id_repo(
+            conn, location_id, product_barcode)
+        # Check if data exists
+        if source_exists:
+            return not source_exists, "Stock already existed"
+        
+        add_success = add_stock_repo(conn, product_barcode, location_id, quantity, bin_id)
+        if not add_success:
+            conn.rollback()
+            return del_success, "Add failed"
+
+        ist_txn_logs_success = ist_txn_logs_repo(
+            conn,
+            "ADJUSTMENT",
+            product_barcode,
+            None,
+            location_id,
+            quantity,
+            reference,
+            note,
+            user_id
+        )
+
+        # TODO
+        # Change to commit
+        conn.rollback()
+        return add_success, "Product added successfully"
+      # Raise exception if failed
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close() 
 
 
 def get_location_by_product_svc(product_barcode):
@@ -367,5 +414,60 @@ def get_products_by_stock_status_svc(status):
         conn.rollback()
         traceback.print_exc()
         raise
+    finally:
+        conn.close()
+
+
+def get_product_detail_by_id_svc(product_barcode):
+    conn = get_db_connection()
+    try:
+        status, product = get_product_detail_by_id_repo(conn, product_barcode)
+        # Check if products exist
+        if not status:
+            return status, product
+
+        return status, product
+
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+
+    finally:
+        conn.close()
+
+    
+def update_product_detail_by_id_svc(
+    sku,
+    name,
+    category,
+    unit,
+    reorder_level,
+    product_barcode
+):
+
+    conn = get_db_connection()
+    try:
+        status = update_product_detail_by_id_repo(
+            conn,
+            sku,
+            name,
+            category,
+            unit,
+            reorder_level,
+            product_barcode
+        )
+
+        conn.commit()
+    
+        if not status:
+            return status, "Update failed"
+        return status, "uUpdate successful"
+    
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+
     finally:
         conn.close()

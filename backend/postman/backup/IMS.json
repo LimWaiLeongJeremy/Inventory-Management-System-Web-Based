@@ -134,78 +134,6 @@
           ]
         },
         {
-          "name": "Stock transfer",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/api/product/transfer/",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "api",
-                "product",
-                "transfer",
-                ""
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "200 Response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/user/login",
-                  "protocol": "",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "user",
-                    "login"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [],
-              "cookie": [],
-              "body": ""
-            }
-          ]
-        },
-        {
           "name": "Get out of stock product",
           "request": {
             "method": "GET",
@@ -382,6 +310,219 @@
               "body": ""
             }
           ]
+        },
+        {
+          "name": "Stock transfer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/transfer",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "transfer"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85,\n  \"reference\": \"ST001\",\n  \"note\": \"transfer for stock rebalance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Outbound",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/outbound",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "outbound"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"reference\": \"SO001\",\n  \"note\": \"stockout for delevery\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Inbound",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/inbound",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "inbound"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_location_id\": 7,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85,\n  \"reference\": \"SI001\",\n  \"note\": \"stock in for delevery\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         }
       ]
     },
@@ -441,6 +582,64 @@
                     {
                       "key": "product_name",
                       "value": "wireless mouse"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get All Product and Stock Stauts ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/all_products",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "all_products"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/:location/products",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    ":location",
+                    "products"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "location",
+                      "value": "basement 1"
                     }
                   ]
                 }
@@ -574,64 +773,6 @@
           ]
         },
         {
-          "name": "Get All Product and Stock Stauts ",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/api/all_products",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "api",
-                "all_products"
-              ],
-              "query": [],
-              "variable": []
-            }
-          },
-          "response": [
-            {
-              "name": "200 Response",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/locations/:location/products",
-                  "protocol": "",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "locations",
-                    ":location",
-                    "products"
-                  ],
-                  "query": [],
-                  "variable": [
-                    {
-                      "key": "location",
-                      "value": "basement 1"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [],
-              "cookie": [],
-              "body": ""
-            }
-          ]
-        },
-        {
           "name": "Get low stock product",
           "request": {
             "method": "GET",
@@ -692,13 +833,13 @@
           ]
         },
         {
-          "name": "Stock transfer",
+          "name": "Outbound",
           "request": {
             "method": "POST",
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/api/product/transfer/",
+              "raw": "http://127.0.0.1:5000/api/product/outbound",
               "protocol": "http",
               "host": [
                 "127",
@@ -709,15 +850,14 @@
               "path": [
                 "api",
                 "product",
-                "transfer",
-                ""
+                "outbound"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85\n}",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"reference\": \"SO001\",\n  \"note\": \"stockout for delevery\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -762,6 +902,182 @@
               "body": ""
             }
           ]
+        },
+        {
+          "name": "Stock transfer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/transfer",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "transfer"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_location_id\": 7,\n  \"to_location_id\": 8,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85,\n  \"reference\": \"ST001\",\n  \"note\": \"transfer for stock rebalance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Inbound",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/inbound",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "inbound"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_location_id\": 7,\n  \"product_barcode\": \"95\",\n  \"quantity\": 5,\n  \"bin_id\": 85,\n  \"reference\": \"SI001\",\n  \"note\": \"stock in for delevery\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/login",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "login"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Delete stock",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/product/delete",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "product",
+                "delete"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_barcode\": \"71\",\n  \"location_id\": 7,\n  \"reference\": \"SD001\",\n  \"note\": \"removing product from database\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

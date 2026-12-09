@@ -10,13 +10,17 @@ from .query.prod_qry import (
     IST_INBOUND,
     IST_TXN_LOGS,
     GET_STOCK_OUT_ELIGIBILITY,
-    DEL_STOCK
+    DEL_STOCK,
+    ADD_STOCK,
+    GET_PRODUCT_DETAIL_BY_ID,
+    UDT_PRODUCT_DETAIL_BY_ID,
 )
 
 from models.prod_model import (
     Product,
     Stocks,
-    Stock_Level
+    Stock_Level,
+    Product_Detail,
 )
 
 def get_product_by_location_zone_bin_repo(
@@ -57,6 +61,8 @@ def get_current_stock_by_id_repo(conn, location_id, product_barcode):
         columns = [desc[0] for desc in cursor.description]
         stock_Level = [Stock_Level.from_row(columns, row) for row in rows]
 
+        if not stock_Level:
+            return False, "No stock found"
         return True, stock_Level
     finally:
         cursor.close()
@@ -118,6 +124,27 @@ def del_stock_repo(conn, product_barcode, location_id):
         return False
     finally:
         cursor.close()
+
+
+def add_stock_repo(conn, product_barcode, location_id, quantity, bin_id):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            ADD_STOCK,
+            (
+                product_barcode,
+                location_id,
+                quantity,
+                bin_id
+            )
+        )
+
+        if cursor.rowcount > 0:
+            return True
+        return False
+    finally:
+        cursor.close()
+    
 
 
 def ist_txn_logs_repo(
@@ -223,5 +250,51 @@ def get_location_by_product_id_repo(conn, product_barcode):
         products = [Product.from_row(columns, row) for row in rows]
 
         return True, products
+    finally:
+        cursor.close()
+
+
+def get_product_detail_by_id_repo(conn, product_barcode):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(GET_PRODUCT_DETAIL_BY_ID,(product_barcode,))
+
+        rows = cursor.fetchall()
+        columns = [column[0] for column in cursor.description]
+        product = [Product_Detail.from_row(columns, row) for row in rows]
+        print(product)
+        if not product:
+            return False, "Product not found"
+
+        return True, product
+    finally:
+        cursor.close()
+
+
+def update_product_detail_by_id_repo(
+    conn,
+    sku,
+    name,
+    category,
+    unit,
+    reorder_level,
+    product_barcode
+):
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(UDT_PRODUCT_DETAIL_BY_ID,(
+            sku,
+            name,
+            category,
+            unit,
+            reorder_level,
+            product_barcode
+        ))
+
+        print("prod repo")
+        print(cursor.rowcount)
+
+        return cursor.rowcount > 0
     finally:
         cursor.close()
