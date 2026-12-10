@@ -9,12 +9,15 @@ from repo.prod_repo import (
     get_current_stock_by_id_repo,
     ist_outbound_repo,
     ist_inbound_repo,
-    ist_txn_logs_repo,
     get_product_stock_out_eligibility_repo,
     del_stock_repo,
     add_stock_repo,
     get_product_detail_by_id_repo,
     update_product_detail_by_id_repo,
+
+)
+from repo.logs_repo import (
+    ist_txn_logs_repo,
 
 )
 

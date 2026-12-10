@@ -1,5 +1,3 @@
-import traceback
-
 from .query.prod_qry import (
     GET_PRODUCT_BY_LOCATION_ZONE_BIN,
     GET_LOCATION_BY_PRODUCT,
@@ -8,13 +6,13 @@ from .query.prod_qry import (
     GET_CUR_STOCK_BY_ID_FOR_UPDATE,
     IST_OUTBOUND,
     IST_INBOUND,
-    IST_TXN_LOGS,
     GET_STOCK_OUT_ELIGIBILITY,
     DEL_STOCK,
     ADD_STOCK,
     GET_PRODUCT_DETAIL_BY_ID,
     UDT_PRODUCT_DETAIL_BY_ID,
 )
+from .query.logs_qry import IST_TXN_LOGS
 
 from models.prod_model import (
     Product,
@@ -145,43 +143,6 @@ def add_stock_repo(conn, product_barcode, location_id, quantity, bin_id):
     finally:
         cursor.close()
     
-
-
-def ist_txn_logs_repo(
-        conn, 
-        types, 
-        product_id, 
-        from_location_id, 
-        to_location_id, 
-        quantity, 
-        reference, 
-        note,
-        user_id
-    ):
-    cursor = conn.cursor()
-    try:
-        # Execute query
-        rows = cursor.execute(
-            IST_TXN_LOGS, 
-            (
-                types, 
-                product_id, 
-                from_location_id, 
-                to_location_id, 
-                quantity, 
-                reference, 
-                note,
-                user_id
-            ))
-
-        if cursor.rowcount > 0:
-            return True
-        return False
-    finally:
-        cursor.close()
-
-
-
 
 def get_product_stock_out_eligibility_repo(conn, quantity, location_id, product_barcode):
     cursor = conn.cursor()

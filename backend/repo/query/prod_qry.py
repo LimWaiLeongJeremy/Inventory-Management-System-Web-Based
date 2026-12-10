@@ -142,32 +142,6 @@ ADD_STOCK = """
 """
 
 
-# Update logs
-IST_TXN_LOGS = """
-    INSERT INTO transactions (
-        type,
-        product_id,
-        from_location_id,
-        to_location_id,
-        quantity,
-        reference,
-        note,
-        submission_id,
-        user_id
-    )
-    VALUES (
-        %s,
-        %s,
-        %s,
-        %s,
-        %s,
-        %s, 
-        %s,
-        gen_random_uuid(),
-        %s
-    );
-"""
-
 # For populating the value when updating product
 GET_PRODUCT_DETAIL_BY_ID = """
     SELECT 
