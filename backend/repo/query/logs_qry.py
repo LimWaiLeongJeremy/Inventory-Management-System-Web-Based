@@ -23,3 +23,12 @@ IST_TXN_LOGS = """
         %s
     );
 """
+
+
+GET_TXN_LOGS = """
+    SELECT 
+        *
+    FROM 
+        transactions 
+    ORDER BY 12;
+"""
