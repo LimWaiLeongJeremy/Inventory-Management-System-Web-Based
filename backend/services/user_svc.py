@@ -121,4 +121,20 @@ def get_all_user_svc():
     finally:    
         conn.close()
 
-        
+def get_user_by_username_repo(username):
+    conn = get_db_connection()
+    try:
+        status, result = get_user_by_username(
+            conn,
+            username
+        )
+
+        if not status:
+             return status, result
+        return status, result
+        # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:    
+        conn.close()
