@@ -12,6 +12,7 @@ from services.user_svc import (
     user_create_svc,
     get_all_user_svc,
     get_user_by_id_svc,
+    update_user_detail_by_id_svc,
 )
 
 # ========== Create blueprint ==========
@@ -231,6 +232,104 @@ def get_user_by_username_api(user_id):
         }), 200
 
     
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
+
+
+
+@user_bp.route('/api/user/update', methods=['PUT'])
+@jwt_required()
+def update_user_by_id_api():
+    # Check for access 
+    claims = get_jwt()
+    if claims.get("role") != "admin":
+        return jsonify({
+            "status": "error",
+            "data": "Forbidden"
+        }), 403
+
+        # get data from body
+    data = request.get_json()  
+
+    # Validate if body has content
+    if data is None:
+        return jsonify({
+            "status": "error",
+            "data": "Invalid or missing JSON data"
+        }), 400
+
+    # retriving datas
+    username = data.get('username', "").strip()
+    full_name = data.get('full_name', "")
+    is_active = data.get('is_active', "")
+    role = data.get('role', "")
+    must_change_password = data.get('must_change_password', "")
+    user_id = data.get('user_id', "")
+    
+    print("usr cont")
+    print(username)
+    # validate json value
+    if not isinstance(username, str) or not username:
+        return jsonify({
+            "status": "error",
+            "data": "username cannot be empty"
+        }), 400
+
+    if not isinstance(full_name, str) or not full_name:
+        return jsonify({
+            "status": "error",
+            "data": "full_name cannot be empty"
+        }), 400
+
+    if not isinstance(is_active, bool):
+        return jsonify({
+            "status": "error",
+            "data": "is_active cannot be empty"
+        }), 400
+
+    if not isinstance(role, str) or not role:
+        return jsonify({
+            "status": "error",
+            "data": "role cannot be empty"
+        }), 400
+
+    if not isinstance(must_change_password, bool):
+        return jsonify({
+            "status": "error",
+            "data": "must_change_password cannot be empty"
+        }), 400
+
+    if not isinstance(user_id, int) or not user_id:
+        return jsonify({
+            "status": "error",
+            "data": "user_id cannot be empty"
+        }), 400
+
+    try:
+        success, result = update_user_detail_by_id_svc(
+            user_id,
+            username,
+            full_name,
+            is_active,
+            role,
+            must_change_password
+        )
+
+        if not success:
+                return jsonify({
+                    "status": "error",
+                    "data": result
+                }),409
+        return jsonify({
+            'status': "success",
+            'stock_level': result
+        }), 200
+
     except Exception:
         traceback.print_exc()
 
