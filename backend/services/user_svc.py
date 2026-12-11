@@ -7,6 +7,7 @@ from repo.user_repo import (
     ist_usr_repo, 
     get_user_by_username,
     get_all_user_repo,
+    get_user_by_user_id_repo
 )
 
 # Used to check the password when the user does not exist,
@@ -121,12 +122,12 @@ def get_all_user_svc():
     finally:    
         conn.close()
 
-def get_user_by_username_repo(username):
+def get_user_by_id_svc(user_id):
     conn = get_db_connection()
     try:
-        status, result = get_user_by_username(
+        status, result = get_user_by_user_id_repo(
             conn,
-            username
+            user_id
         )
 
         if not status:
