@@ -5,6 +5,8 @@ from .query.user_qry import (
     GET_USR_BY_NAME,
     GET_ALL_USER_QRY,
     GET_USR_BY_ID,
+    UDT_USER_DETAIL_BY_ID,
+
 )
 from datetime import datetime
 from models.user_model import Auth_User, User
@@ -104,5 +106,31 @@ def get_user_by_user_id_repo(
         user = User.from_row(columns, row)
 
         return True, user
+    finally:
+        cursor.close()
+
+
+def update_user_detail_by_id_repo(
+    conn,
+    user_id,
+    username,
+    full_name,
+    is_active,
+    role,
+    must_change_password
+):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(UDT_USER_DETAIL_BY_ID,(
+            username,
+            full_name,
+            is_active,
+            role,
+            must_change_password,
+            user_id,
+        ))
+
+
+        return cursor.rowcount > 0
     finally:
         cursor.close()
