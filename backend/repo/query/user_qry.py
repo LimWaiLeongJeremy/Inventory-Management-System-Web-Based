@@ -57,3 +57,14 @@ GET_USR_BY_ID = """
     WHERE 
         u.id = %s;  
 """
+
+UDT_USER_DETAIL_BY_ID = """
+    UPDATE users
+    SET
+        username = %s,
+        full_name = %s,
+        is_active = %s,
+        role = %s,
+        must_change_password = %s
+    WHERE id = %s;
+"""
