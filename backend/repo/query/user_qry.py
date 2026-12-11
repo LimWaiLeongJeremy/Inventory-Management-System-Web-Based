@@ -41,3 +41,19 @@ GET_ALL_USER_QRY = """
     FROM 
         users u;
 """
+
+
+GET_USR_BY_ID = """
+    SELECT 
+        u.id, 
+        u.username, 
+        u.full_name, 
+        u.is_active, 
+        u.created_at, 
+        u.role, 
+        u.must_change_password
+    FROM 
+        users u
+    WHERE 
+        u.id = %s;  
+"""
