@@ -5,7 +5,8 @@ from bcrypt import hashpw, gensalt, checkpw
 from flask_jwt_extended import create_access_token
 from repo.user_repo import (
     ist_usr_repo, 
-    get_user_by_username
+    get_user_by_username,
+    get_all_user_repo,
 )
 
 # Used to check the password when the user does not exist,
@@ -103,3 +104,21 @@ def user_auth_svc(username, password):
         raise
     finally:    
         conn.close()
+
+
+def get_all_user_svc():
+    conn = get_db_connection()
+    try:
+        status, result = get_all_user_repo(conn)
+
+        if not status:
+            return status, result
+        return status, result
+        # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:    
+        conn.close()
+
+        
