@@ -5,7 +5,6 @@ from dataclasses import dataclass, asdict
 class User:
     id: int
     username: str
-    password_hash: str
     full_name: str
     is_active: bool
     created_at: datetime

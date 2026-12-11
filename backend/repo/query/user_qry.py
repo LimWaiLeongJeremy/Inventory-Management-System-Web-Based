@@ -21,9 +21,15 @@ IST_USR_QRY = """
 
 GET_USR_BY_NAME = """
     SELECT 
-        * 
+        u.id, 
+        u.username, 
+        u.full_name, 
+        u.is_active, 
+        u.created_at, 
+        u.role, 
+        u.must_change_password
     FROM 
-        users 
+        users u
     WHERE 
         username = %s;  
 """
@@ -31,7 +37,13 @@ GET_USR_BY_NAME = """
 
 GET_ALL_USER_QRY = """
     SELECT 
-        *
+        u.id, 
+        u.username, 
+        u.full_name, 
+        u.is_active, 
+        u.created_at, 
+        u.role, 
+        u.must_change_password 
     FROM 
         users u;
 """
