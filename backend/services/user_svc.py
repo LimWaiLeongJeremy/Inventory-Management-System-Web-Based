@@ -7,7 +7,8 @@ from repo.user_repo import (
     ist_usr_repo, 
     get_user_by_username,
     get_all_user_repo,
-    get_user_by_user_id_repo
+    get_user_by_user_id_repo,
+    update_user_detail_by_id_repo
 )
 
 # Used to check the password when the user does not exist,
@@ -139,3 +140,36 @@ def get_user_by_id_svc(user_id):
         raise
     finally:    
         conn.close()
+
+
+def update_user_detail_by_id_svc(
+    user_id,
+    username,
+    full_name,
+    is_active,
+    role,
+    must_change_password
+):
+    conn = get_db_connection()
+    try:
+        result = update_user_detail_by_id_repo(
+            conn,
+            user_id,
+            username,
+            full_name,
+            is_active,
+            role,
+            must_change_password  
+        )
+
+        conn.commit()
+        if not result:
+            return False, "Could not update user."
+        return True, result
+        
+    # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close
