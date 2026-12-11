@@ -9,7 +9,8 @@ from flask import (
 from flask_jwt_extended import jwt_required, get_jwt
 from services.user_svc import (
     user_auth_svc, 
-    user_create_svc
+    user_create_svc,
+    get_all_user_svc,
 )
 
 # ========== Create blueprint ==========
@@ -140,7 +141,7 @@ def user_login_api():
                 "status": "error",
                 "data": result
             }), 401
-        print(remember)
+
         # Set user session
         session.clear()
         session.permanent = remember
@@ -173,3 +174,35 @@ def user_logout_api():
         "data": "Logged out"
     }), 200
 
+
+@user_bp.route('/api/user/list', methods=['GET'])
+@jwt_required()
+def get_all_user_api():
+    # Check for access 
+    claims = get_jwt()
+    if claims.get("role") != "admin":
+        return jsonify({
+            "status": "error",
+            "data": "Forbidden"
+        }), 403
+    try:
+        success, result = get_all_user_svc()
+        if not success:
+            return jsonify({
+                "status": "error",
+                "data": result
+            }), 401
+
+        return jsonify({
+            "status": "success",
+            "data": result
+        }), 200
+
+
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
