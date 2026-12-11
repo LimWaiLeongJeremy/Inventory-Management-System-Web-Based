@@ -6,7 +6,7 @@ from .query.user_qry import (
     GET_ALL_USER_QRY
 )
 from datetime import datetime
-from models.user_model import User
+from models.user_model import Auth_User, User
 
 def ist_usr_repo(
     conn,
@@ -55,7 +55,7 @@ def get_user_by_username(
 
         # Setting User model
         columns = [desc[0] for desc in cursor.description]
-        user = User.from_row(columns, row)
+        user = Auth_User.from_row(columns, row)
 
         return True, user
     finally:
