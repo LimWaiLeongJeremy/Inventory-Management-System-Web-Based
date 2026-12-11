@@ -2,7 +2,8 @@ import traceback
 
 from .query.user_qry import (
     IST_USR_QRY, 
-    SEL_USR_BY_NAME
+    GET_USR_BY_NAME,
+    GET_ALL_USER_QRY
 )
 from datetime import datetime
 from models.user_model import User
@@ -45,7 +46,7 @@ def get_user_by_username(
     cursor = conn.cursor()
     try:
         # Execute query
-        cursor.execute(SEL_USR_BY_NAME, (
+        cursor.execute(GET_USR_BY_NAME, (
             username,
         ))
         row = cursor.fetchone()
@@ -56,7 +57,28 @@ def get_user_by_username(
         columns = [desc[0] for desc in cursor.description]
         user = User.from_row(columns, row)
 
-        conn.commit()
         return True, user
+    finally:
+        cursor.close()
+
+
+def get_all_user_repo(conn):
+    cursor = conn.cursor()
+    try:
+        cursor.execute(GET_ALL_USER_QRY)
+
+        rows = cursor.fetchall()
+        if not rows:
+            return False, "No users found"
+
+        # Setting model
+        columns = [desc[0] for desc in cursor.description]
+        users = [
+            User.from_row(columns, row)
+            for row in rows
+        ]
+
+        return True, users
+
     finally:
         cursor.close()
