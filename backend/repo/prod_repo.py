@@ -253,8 +253,6 @@ def update_product_detail_by_id_repo(
             product_barcode
         ))
 
-        print("prod repo")
-        print(cursor.rowcount)
 
         return cursor.rowcount > 0
     finally:
