@@ -11,6 +11,7 @@ from services.user_svc import (
     user_auth_svc, 
     user_create_svc,
     get_all_user_svc,
+    get_user_by_username_repo,
 )
 
 # ========== Create blueprint ==========
@@ -199,6 +200,37 @@ def get_all_user_api():
         }), 200
 
 
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
+
+
+@user_bp.route('/api/user/<string:username>', methods=['GET'])
+@jwt_required()
+def get_user_by_username_api(username):
+    if not isinstance(username, str) or not username:
+        return jsonify({
+            "status": "error",
+            "data": "username cannot be empty"
+        }), 400
+    try:
+        success, result = get_user_by_username_repo(username)
+        if not success:
+            return jsonify({
+                "status": "error",
+                "data": "User not found"
+            }), 401
+
+        return jsonify({
+            "status": "success",
+            "data": result
+        }), 200
+
+    
     except Exception:
         traceback.print_exc()
 
