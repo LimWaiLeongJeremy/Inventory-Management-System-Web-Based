@@ -530,6 +530,289 @@
       "name": "Supervisor",
       "item": [
         {
+          "name": "Product CRUD",
+          "item": [
+            {
+              "name": "Delete product",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "http://127.0.0.1:5000/api/product/delete",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1:5000"
+                  ],
+                  "path": [
+                    "api",
+                    "product",
+                    "delete"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_barcode\": \"71\",\n  \"location_id\": 7,\n  \"reference\": \"PD001\",\n  \"note\": \"removing product from database\"\n}\n\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "200 Response",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/login",
+                      "protocol": "",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "login"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [],
+                  "cookie": [],
+                  "body": ""
+                }
+              ]
+            },
+            {
+              "name": "Add product",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "http://127.0.0.1:5000/api/product/add",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1:5000"
+                  ],
+                  "path": [
+                    "api",
+                    "product",
+                    "add"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"location_id\": 7,\n  \"product_barcode\": \"72\",\n  \"quantity\": 102,\n  \"bin_id\": 95,\n  \"reference\": \"PA001\",\n  \"note\": \"Add new product\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "200 Response",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/login",
+                      "protocol": "",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "login"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [],
+                  "cookie": [],
+                  "body": ""
+                }
+              ]
+            },
+            {
+              "name": "Update product ddetail",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "http://127.0.0.1:5000/api/product/update",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1:5000"
+                  ],
+                  "path": [
+                    "api",
+                    "product",
+                    "update"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_barcode\": 100, \n  \"sku\": 'BAR-000030',\n  \"name\": 'Paper Clip Box 2',\n  \"category\": 'Office Supplies',\n  \"unit\": 'box',\n  \"reorder_level\": 13\n}\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "200 Response",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/login",
+                      "protocol": "",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "login"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [],
+                  "cookie": [],
+                  "body": ""
+                }
+              ]
+            },
+            {
+              "name": "Get Product detail by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "http://127.0.0.1:5000/api/product/:product_barcode/detail",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1:5000"
+                  ],
+                  "path": [
+                    "api",
+                    "product",
+                    ":product_barcode",
+                    "detail"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "key": "product_barcode",
+                      "value": "100"
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 Response",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/locations/:location/products",
+                      "protocol": "",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "locations",
+                        ":location",
+                        "products"
+                      ],
+                      "query": [],
+                      "variable": [
+                        {
+                          "key": "location",
+                          "value": "basement 1"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [],
+                  "cookie": [],
+                  "body": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "Get Location by Product",
           "request": {
             "method": "GET",
@@ -718,7 +1001,7 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/api/product/out_of_stock",
+              "raw": "http://127.0.0.1:5000/api/products/out_of_stock",
               "protocol": "http",
               "host": [
                 "127",
@@ -728,7 +1011,7 @@
               ],
               "path": [
                 "api",
-                "product",
+                "products",
                 "out_of_stock"
               ],
               "query": [],
@@ -982,148 +1265,6 @@
               "body": ""
             }
           ]
-        },
-        {
-          "name": "Delete product",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/api/product/delete",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "api",
-                "product",
-                "delete"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"product_barcode\": \"71\",\n  \"location_id\": 7,\n  \"reference\": \"PD001\",\n  \"note\": \"removing product from database\"\n}\n\n",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "200 Response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/user/login",
-                  "protocol": "",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "user",
-                    "login"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [],
-              "cookie": [],
-              "body": ""
-            }
-          ]
-        },
-        {
-          "name": "Add product",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/api/product/add",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "api",
-                "product",
-                "add"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"location_id\": 7,\n  \"product_barcode\": \"72\",\n  \"quantity\": 102,\n  \"bin_id\": 95,\n  \"reference\": \"PA001\",\n  \"note\": \"Add new product\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [
-            {
-              "name": "200 Response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/user/login",
-                  "protocol": "",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "user",
-                    "login"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [],
-              "cookie": [],
-              "body": ""
-            }
-          ]
         }
       ]
     },
@@ -1200,6 +1341,230 @@
               "body": ""
             }
           ]
+        },
+        {
+          "name": "Get all user",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/user/list",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "user",
+                "list"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/create",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "create"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get user by username",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/user/:user_id",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "user",
+                ":user_id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "30"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/create",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "create"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Get user by username copy",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/user/update",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1:5000"
+              ],
+              "path": [
+                "api",
+                "user",
+                "update"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": 30,\n    \"full_name\": \"Admin\",\n    \"username\": \"admin\",\n    \"role\": \"admin\",\n    \"is_active\": true,\n    \"must_change_password\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/create",
+                  "protocol": "",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "create"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         }
       ]
     },
@@ -1232,6 +1597,97 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"alecm\",\n  \"password\": \"alecmelcom\"\n}\n// {\n//   \"username\": \"jeremy\",\n//   \"password\": \"jeremyjeremy\"\n// }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "if (pm.response.code === 200 && body.access_token) {",
+              "    pm.variables.set(\"access_token\", body.access_token);",
+              "    console.log(\"Token saved successfully\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 Response",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [],
+          "cookie": [],
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Logs",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": {
+          "raw": "http://127.0.0.1:5000/api/logs",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1:5000"
+          ],
+          "path": [
+            "api",
+            "logs"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "",
           "options": {
             "raw": {
               "language": "json"
