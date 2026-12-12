@@ -5,7 +5,10 @@ from bcrypt import hashpw, gensalt, checkpw
 from flask_jwt_extended import create_access_token
 from repo.user_repo import (
     ist_usr_repo, 
-    get_user_by_username
+    get_user_by_username,
+    get_all_user_repo,
+    get_user_by_user_id_repo,
+    update_user_detail_by_id_repo
 )
 
 # Used to check the password when the user does not exist,
@@ -40,6 +43,8 @@ def user_create_svc(username, fullname, password, role):
                 hashed_password, 
                 role
             )
+            conn.commit()
+
         if status:
             return True, {
                 "employee_id": result
@@ -87,6 +92,8 @@ def user_auth_svc(username, password):
 
         user = {
             "user_id": result.id,
+            "username": result.username,
+            "role": result.role,
             "access_token": access_token
         }
 
@@ -99,3 +106,70 @@ def user_auth_svc(username, password):
         raise
     finally:    
         conn.close()
+
+
+def get_all_user_svc():
+    conn = get_db_connection()
+    try:
+        status, result = get_all_user_repo(conn)
+
+        if not status:
+            return status, result
+        return status, result
+        # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:    
+        conn.close()
+
+def get_user_by_id_svc(user_id):
+    conn = get_db_connection()
+    try:
+        status, result = get_user_by_user_id_repo(
+            conn,
+            user_id
+        )
+
+        if not status:
+             return status, result
+        return status, result
+        # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:    
+        conn.close()
+
+
+def update_user_detail_by_id_svc(
+    user_id,
+    username,
+    full_name,
+    is_active,
+    role,
+    must_change_password
+):
+    conn = get_db_connection()
+    try:
+        result = update_user_detail_by_id_repo(
+            conn,
+            user_id,
+            username,
+            full_name,
+            is_active,
+            role,
+            must_change_password  
+        )
+
+        conn.commit()
+        if not result:
+            return False, "Could not update user."
+        return True, result
+        
+    # Raise exception if user login failed
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:
+        conn.close

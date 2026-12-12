@@ -1,0 +1,56 @@
+/* Shared by every page: font, colours, resets and the icon helper */
+
+/* Inter font, stored in public/fonts (one file covers weights 400-700) */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Design tokens */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --input-border: #d4d7dc;
+  --text: #1c2a30;
+  --text-muted: #5f6b73;
+  --text-subtle: #9aa3a9;
+  --primary: #0b7d72;
+  --primary-hover: #096a61;
+  --primary-soft: #e6f4f1;
+  --error: #b42318;
+  --error-soft: #fef3f2;
+  --hover: #f1f3f5;
+  --radius: 6px;
+  --sidebar-width: 248px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
+
+/* Icons: SVG files in public/icons used as a mask so they take the text colour.
+   Use the <Icon name="home" /> component instead of writing this by hand. */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+          mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-sm { width: 14px; height: 14px; }
