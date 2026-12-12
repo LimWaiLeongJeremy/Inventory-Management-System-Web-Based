@@ -299,7 +299,7 @@ While this is an academic project, the code is open-sourced under MIT License to
 ## 🙏 Acknowledgments
 
 This project was developed as part of my coursework at Republic Polytechnic.  
-Special thanks to my instructors and peers for their guidance and feedback.
+Special thanks to our instructors and peers for their guidance and feedback.
 
 **Note:** This is an educational project designed to solve real-world inventory management challenges for SME businesses.
 
@@ -307,9 +307,9 @@ Special thanks to my instructors and peers for their guidance and feedback.
 
 ## 📌 Project Status
 
-**Current Phase:** Planning & Requirements  
-**Completion:** 10%  
-**Next Milestone:** Design (Week 3)
+**Current Phase:** Frontend Development
+**Completion:** 60%  
+**Next Milestone:** New Features (Week 11)
 
 ---
 
