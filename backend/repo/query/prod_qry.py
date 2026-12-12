@@ -263,8 +263,7 @@ GET_ALL_PRODUCTS = """
 
 
 # Get products filtered by stock status (Low Stock / Out of Stock)
-# Quantity is totalled across all locations per product
-# Stock status is checked individually at each location
+# Quantity and Stock status are checked individually at each location
 
 GET_PRODUCTS_BY_STOCK_STATUS = """
     SELECT *
@@ -276,39 +275,15 @@ GET_PRODUCTS_BY_STOCK_STATUS = """
             p.category,
             p.unit,
             p.reorder_level,
-            COALESCE(SUM(sl.quantity), 0) AS quantity,
-            STRING_AGG(DISTINCT l.name, ', ') AS location,
-            STRING_AGG(DISTINCT z.code, ', ') AS zone,
-            STRING_AGG(DISTINCT b.code, ', ') AS bin,
+            COALESCE(sl.quantity, 0) AS quantity,
+            l.name AS location,
+            z.code AS zone,
+            b.code AS bin,
             CASE
-                -- Product has no stock records
-                WHEN NOT EXISTS (
-                    SELECT 1
-                    FROM stock_levels sl2
-                    WHERE sl2.product_id = p.barcode
-                )
+                WHEN COALESCE(sl.quantity, 0) <= 0
                     THEN 'Out of Stock'
-
-                -- Any location has zero or negative stock
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM stock_levels sl2
-                    WHERE sl2.product_id = p.barcode
-                    GROUP BY sl2.location_id
-                    HAVING SUM(sl2.quantity) <= 0
-                )
-                    THEN 'Out of Stock'
-
-                -- Any location has low stock
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM stock_levels sl2
-                    WHERE sl2.product_id = p.barcode
-                    GROUP BY sl2.location_id
-                    HAVING SUM(sl2.quantity) <= p.reorder_level
-                )
+                WHEN COALESCE(sl.quantity, 0) <= p.reorder_level
                     THEN 'Low Stock'
-
                 ELSE 'In Stock'
             END AS status
         FROM products p
@@ -320,8 +295,6 @@ GET_PRODUCTS_BY_STOCK_STATUS = """
             ON sl.bin_id = b.id
         LEFT JOIN zones z
             ON b.zone_id = z.id
-        GROUP BY
-            p.barcode, p.sku, p.name, p.category, p.unit, p.reorder_level
     ) AS stock_summary
     WHERE
         stock_summary.status = %s
