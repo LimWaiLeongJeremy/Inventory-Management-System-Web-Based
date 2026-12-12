@@ -7,7 +7,6 @@ from datetime import timedelta
 from controllers.loc_controller import  location_bp
 from controllers.prod_controller import product_bp
 from controllers.user_controller import user_bp
-from controllers.route_controller import route_bp
 from controllers.logs_controller import logs_bp
 
 # Frontend files live in ../frontend; resolve it so it works no matter where the script is run from
@@ -33,7 +32,6 @@ jwt.init_app(app)
 app.register_blueprint(location_bp)
 app.register_blueprint(product_bp)
 app.register_blueprint(user_bp)
-app.register_blueprint(route_bp)
 app.register_blueprint(logs_bp)
 
 
