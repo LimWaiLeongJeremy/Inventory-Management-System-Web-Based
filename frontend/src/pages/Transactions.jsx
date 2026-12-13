@@ -1,4 +1,5 @@
 import Page from "../components/Page.jsx";
+import "../styles/Transactions.css";
 
 export default function Transactions() {
   return (
