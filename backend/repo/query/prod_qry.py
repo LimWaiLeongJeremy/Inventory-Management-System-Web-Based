@@ -232,8 +232,45 @@ GET_ALL_PRODUCTS = """
             )
                 THEN 'Low Stock'
 
-            ELSE 'In Stock'
-        END AS status
+                        ELSE 'In Stock'
+        END AS status,
+
+        COALESCE(
+            (
+                SELECT json_agg(
+                    json_build_object(
+                        'location', location_rows.location,
+                        'quantity', location_rows.quantity,
+                        'zone', location_rows.zone,
+                        'bin', location_rows.bin
+                    )
+                    ORDER BY location_rows.location
+                )
+                FROM (
+                    SELECT
+                        l2.name AS location,
+                        COALESCE(SUM(sl2.quantity), 0) AS quantity,
+                        COALESCE(STRING_AGG(DISTINCT z2.code, ', '), '-') AS zone,
+                        COALESCE(STRING_AGG(DISTINCT b2.code, ', '), '-') AS bin
+
+                    FROM stock_levels sl2
+
+                    LEFT JOIN locations l2
+                        ON sl2.location_id = l2.id
+
+                    LEFT JOIN bins b2
+                        ON sl2.bin_id = b2.id
+
+                    LEFT JOIN zones z2
+                        ON b2.zone_id = z2.id
+
+                    WHERE sl2.product_id = p.barcode
+
+                    GROUP BY sl2.location_id, l2.name
+                ) AS location_rows
+            ),
+            '[]'::json
+        ) AS location_details
 
     FROM products p
 
