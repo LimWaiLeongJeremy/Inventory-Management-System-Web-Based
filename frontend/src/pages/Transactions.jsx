@@ -204,8 +204,7 @@ export default function Transactions() {
                       <td>{transaction.productId}</td>
                       <td>{getMovementLabel(transaction.type)}</td>
                       <td>{transaction.quantity}</td>
-                      <td>{transaction.fromLocationId ?? "-"}</td>
-                      <td>{transaction.toLocationId ?? "-"}</td>
+                      <td>{getLocation(transaction)}</td>
                       <td>{transaction.userId}</td>
                       <td>{transaction.reference}</td>
                       <td>{transaction.note}</td>
