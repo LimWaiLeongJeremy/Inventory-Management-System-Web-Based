@@ -36,6 +36,41 @@ function getMovementLabel(type) {
   return labels[type] || type;
 }
 
+// Convert the backend transaction into a frontend-friendly format.
+function mapTransaction(log) {
+  let quantity = Number(log.quantity) || 0;
+
+  // Backend stores OUT type quantity as positive.
+  // Display it as negative in the transaction table.
+  if (log.type === "OUT") {
+    quantity = -Math.abs(quantity);
+  }
+
+  // For adjustments, use the location direction to determine the sign.
+  if (log.type === "ADJUSTMENT") {
+    if (log.from_location_id == null && log.to_location_id != null) {
+      quantity = Math.abs(quantity);
+    } else if (log.from_location_id != null && log.to_location_id == null) {
+      quantity = -Math.abs(quantity);
+    }
+  }
+
+  return {
+    id: log.id,
+    timestamp: log.created_at,
+    productId: log.product_id,
+    type: log.type,
+    quantity,
+    fromLocationId: log.from_location_id,
+    toLocationId: log.to_location_id,
+    userId: log.user_id,
+    reference: log.reference || "—",
+    note: log.note || "—",
+    stocktakeId: log.stocktake_id,
+    submissionId: log.submission_id,
+  };
+}
+
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
 
