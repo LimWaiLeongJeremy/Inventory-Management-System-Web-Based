@@ -99,6 +99,33 @@ function getLocation(transaction) {
   );
 }
 
+// To return more info on the logs quantity column 
+function getQuantity(transaction) {
+  if (transaction.type === "TRANSFER") {
+    return (
+      <span className="quantity-transfer">
+        -{Math.abs(transaction.quantity)} / +
+        {Math.abs(transaction.quantity)}
+        <small>out / in · units</small>
+      </span>
+    );
+  }
+
+  const positive = transaction.quantity >= 0;
+
+  return (
+    <span
+      className={
+        positive ? "quantity-positive" : "quantity-negative"
+      }
+    >
+      {transaction.quantity > 0 ? "+" : ""}
+      {transaction.quantity}
+      <small>units</small>
+    </span>
+  );
+}
+
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
 
