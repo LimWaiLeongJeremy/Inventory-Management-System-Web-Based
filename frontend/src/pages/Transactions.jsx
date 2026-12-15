@@ -116,7 +116,9 @@ export default function Transactions() {
           );
         }
         
-        setTransactions(data.logs)
+        const mappedLogs = data.logs.map(mapTransaction);
+
+        setTransactions(mappedLogs)
         console.log(data)
       } catch (err) {
         console.error("Transaction log error:", err);
