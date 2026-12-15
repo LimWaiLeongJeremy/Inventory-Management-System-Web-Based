@@ -198,63 +198,64 @@ export default function Transactions() {
             </p>
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Transaction ID</th>
-                <th>Product ID</th>
-                <th>Movement Type</th>
-                <th className="text-right">Qty change</th>
-                <th>Warehouse / location</th>
-                <th>Responsible user</th>
-                <th>Reference</th>
-
-              </tr>
-            </thead>
-
-            <tbody>
-              {transactions.length > 0 ? (
-                transactions.map((transaction) => {
-                  const formattedDate = formatDate(
-                    transaction.timestamp
-                  );
-
-                  return (
-                    <tr key={transaction.id}>
-                      <td>
-                        <div>{formattedDate.date}</div>
-                        <small>{formattedDate.time}</small>
-                      </td>
-                      <td>
-                          <td className="transaction-id">
-                            TXN-{transaction.id}
-                          </td>
-                      </td>
-                      <td>{transaction.productId}</td>
-                      <td>{getMovementLabel(transaction.type)}</td>
-                      <td>{getQuantity(transaction)}</td>
-                      <td>{getLocation(transaction)}</td>
-                      <td>{transaction.userId}</td>
-                      <td>
-                        <span className="reference-code">
-                          {transaction.reference}
-                        </span>
-                        <small>{transaction.note}</small>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
+          <div className="transaction-table-scroll">
+            <table className="transaction-table">
+              <thead>
                 <tr>
-                  <td>
-                    No transactions found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                  <th>Timestamp</th>
+                  <th>Transaction ID</th>
+                  <th>Product ID</th>
+                  <th>Movement Type</th>
+                  <th className="text-right">Qty change</th>
+                  <th>Warehouse / location</th>
+                  <th>Responsible user</th>
+                  <th>Reference</th>
 
+                </tr>
+              </thead>
+
+              <tbody>
+                {transactions.length > 0 ? (
+                  transactions.map((transaction) => {
+                    const formattedDate = formatDate(
+                      transaction.timestamp
+                    );
+
+                    return (
+                      <tr key={transaction.id}>
+                        <td>
+                          <div>{formattedDate.date}</div>
+                          <small>{formattedDate.time}</small>
+                        </td>
+                        <td>
+                            <td className="transaction-id">
+                              TXN-{transaction.id}
+                            </td>
+                        </td>
+                        <td>{transaction.productId}</td>
+                        <td>{getMovementLabel(transaction.type)}</td>
+                        <td>{getQuantity(transaction)}</td>
+                        <td>{getLocation(transaction)}</td>
+                        <td>{transaction.userId}</td>
+                        <td>
+                          <span className="reference-code">
+                            {transaction.reference}
+                          </span>
+                          <small>{transaction.note}</small>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td>
+                      No transactions found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </Page>
