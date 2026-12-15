@@ -25,6 +25,18 @@ export default function Transactions() {
           },
         });
 
+        if (response.status === 401) {
+          throw new Error(
+            "Your session has expired. Please log in again."
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load transaction logs. HTTP ${response.status}`
+          );
+        }
+
         const data = await response.json();
         
         console.log(data)
