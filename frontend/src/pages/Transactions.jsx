@@ -227,10 +227,8 @@ export default function Transactions() {
                           <div>{formattedDate.date}</div>
                           <small>{formattedDate.time}</small>
                         </td>
-                        <td>
-                            <td className="transaction-id">
-                              TXN-{transaction.id}
-                            </td>
+                        <td className="transaction-id">
+                          TXN-{transaction.id}
                         </td>
                         <td>{transaction.productId}</td>
                         <td>{getMovementLabel(transaction.type)}</td>
