@@ -163,7 +163,7 @@ export default function Transactions() {
               {transactions.length > 0 ? (
                 transactions.map((transaction) => {
                   const formattedDate = formatDate(
-                    transaction.created_at
+                    transaction.timestamp
                   );
 
                   return (
@@ -173,12 +173,12 @@ export default function Transactions() {
                         <div>{formattedDate.date}</div>
                         <small>{formattedDate.time}</small>
                       </td>
-                      <td>{transaction.product_id}</td>
+                      <td>{transaction.productId}</td>
                       <td>{getMovementLabel(transaction.type)}</td>
                       <td>{transaction.quantity}</td>
-                      <td>{transaction.from_location_id ?? "-"}</td>
-                      <td>{transaction.to_location_id ?? "-"}</td>
-                      <td>{transaction.user_id}</td>
+                      <td>{transaction.fromLocationId ?? "-"}</td>
+                      <td>{transaction.toLocationId ?? "-"}</td>
+                      <td>{transaction.userId}</td>
                       <td>{transaction.reference}</td>
                       <td>{transaction.note}</td>
                     </tr>
