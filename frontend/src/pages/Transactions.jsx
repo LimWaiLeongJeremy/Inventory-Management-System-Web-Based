@@ -201,12 +201,13 @@ export default function Transactions() {
           <table>
             <thead>
               <tr>
-                <th>date</th>
+                <th>Timestamp</th>
+                <th>Transaction ID</th>
                 <th>Product ID</th>
-                <th>Type</th>
-                <th>Quantity</th>
-                <th>Location</th>
-                <th>User ID</th>
+                <th>Movement Type</th>
+                <th className="text-right">Qty change</th>
+                <th>Warehouse / location</th>
+                <th>Responsible user</th>
                 <th>Reference</th>
 
               </tr>
@@ -224,6 +225,11 @@ export default function Transactions() {
                       <td>
                         <div>{formattedDate.date}</div>
                         <small>{formattedDate.time}</small>
+                      </td>
+                      <td>
+                          <td className="transaction-id">
+                            TXN-{transaction.id}
+                          </td>
                       </td>
                       <td>{transaction.productId}</td>
                       <td>{getMovementLabel(transaction.type)}</td>
