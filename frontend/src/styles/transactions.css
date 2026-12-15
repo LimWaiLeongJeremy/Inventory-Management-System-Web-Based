@@ -24,5 +24,12 @@
   margin: 0;
 }
 
+/* Table */
+
+.transaction-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
 
 
