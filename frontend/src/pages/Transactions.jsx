@@ -201,7 +201,6 @@ export default function Transactions() {
           <table>
             <thead>
               <tr>
-                <th>ID</th>
                 <th>date</th>
                 <th>Product ID</th>
                 <th>Type</th>
@@ -222,7 +221,6 @@ export default function Transactions() {
 
                   return (
                     <tr key={transaction.id}>
-                      <td>{transaction.id}</td>
                       <td>
                         <div>{formattedDate.date}</div>
                         <small>{formattedDate.time}</small>
