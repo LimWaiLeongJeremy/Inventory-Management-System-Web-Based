@@ -59,6 +59,7 @@ export default function Transactions() {
           },
         });
 
+        // Velidate HTTP response
         if (response.status === 401) {
           throw new Error(
             "Your session has expired. Please log in again."
