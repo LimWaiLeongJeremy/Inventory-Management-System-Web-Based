@@ -231,7 +231,13 @@ export default function Transactions() {
                           TXN-{transaction.id}
                         </td>
                         <td>{transaction.productId}</td>
-                        <td>{getMovementLabel(transaction.type)}</td>
+                        <td>
+                          <span
+                            className={`movement-badge ${transaction.type.toLowerCase()}`}
+                          >
+                            {getMovementLabel(transaction.type)}
+                          </span>
+                        </td>
                         <td>{getQuantity(transaction)}</td>
                         <td>{getLocation(transaction)}</td>
                         <td>{transaction.userId}</td>
