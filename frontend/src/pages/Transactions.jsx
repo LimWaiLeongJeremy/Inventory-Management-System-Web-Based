@@ -65,6 +65,41 @@ export default function Transactions() {
               A complete audit trail of stock movements across every warehouse.
             </p>
           </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>date</th>
+                <th>Product ID</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>From Location</th>
+                <th>To Location</th>
+                <th>User ID</th>
+                <th>Reference</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {transactions.map((transaction) => (
+                <tr key={transaction.id}>
+                  <td>{transaction.id}</td>
+                  <td>{transaction.created_at}</td>
+                  <td>{transaction.product_id}</td>
+                  <td>{transaction.type}</td>
+                  <td>{transaction.quantity}</td>
+                  <td>{transaction.from_location_id ?? "-"}</td>
+                  <td>{transaction.to_location_id ?? "-"}</td>
+                  <td>{transaction.user_id}</td>
+                  <td>{transaction.reference}</td>
+                  <td>{transaction.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
         </div>
       </div>
     </Page>
