@@ -179,8 +179,7 @@ export default function Transactions() {
                 <th>Product ID</th>
                 <th>Type</th>
                 <th>Quantity</th>
-                <th>From Location</th>
-                <th>To Location</th>
+                <th>Location</th>
                 <th>User ID</th>
                 <th>Reference</th>
                 <th>Note</th>
