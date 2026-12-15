@@ -70,6 +70,34 @@ function mapTransaction(log) {
     submissionId: log.submission_id,
   };
 }
+// Processing location so only show on location column
+function getLocation(transaction) {
+  if (transaction.type === "TRANSFER") {
+    return (
+      <>
+        Location {transaction.fromLocationId} → Location{" "}
+        {transaction.toLocationId}
+        <small>
+          Source → Destination
+        </small>
+      </>
+    );
+  }
+
+  const locationId =
+    transaction.fromLocationId ?? transaction.toLocationId;
+
+  return (
+    <>
+      {locationId == null ? "—" : `Location ${locationId}`}
+      <small>
+        {transaction.fromLocationId != null
+          ? "Source location"
+          : "Destination location"}
+      </small>
+    </>
+  );
+}
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
