@@ -25,6 +25,17 @@ function formatDate(value) {
   };
 }
 
+function getMovementLabel(type) {
+  const labels = {
+    IN: "Stock in",
+    OUT: "Stock out",
+    TRANSFER: "Transfer",
+    ADJUSTMENT: "Adjustment",
+  };
+
+  return labels[type] || type;
+}
+
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
 
@@ -118,7 +129,7 @@ export default function Transactions() {
                         <small>{formattedDate.time}</small>
                       </td>
                       <td>{transaction.product_id}</td>
-                      <td>{transaction.type}</td>
+                      <td>{getMovementLabel(transaction.type)}</td>
                       <td>{transaction.quantity}</td>
                       <td>{transaction.from_location_id ?? "-"}</td>
                       <td>{transaction.to_location_id ?? "-"}</td>
@@ -135,21 +146,6 @@ export default function Transactions() {
                   </td>
                 </tr>
               )}
-              {/* {transactions.map((transaction) => (
-                
-                <tr key={transaction.id}>
-                  <td>{transaction.id}</td>
-                  <td>{transaction.created_at}</td>
-                  <td>{transaction.product_id}</td>
-                  <td>{transaction.type}</td>
-                  <td>{transaction.quantity}</td>
-                  <td>{transaction.from_location_id ?? "-"}</td>
-                  <td>{transaction.to_location_id ?? "-"}</td>
-                  <td>{transaction.user_id}</td>
-                  <td>{transaction.reference}</td>
-                  <td>{transaction.note}</td>
-                </tr>
-              ))} */}
             </tbody>
           </table>
 
