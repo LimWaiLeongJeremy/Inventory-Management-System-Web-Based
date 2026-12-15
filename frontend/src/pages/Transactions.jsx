@@ -208,7 +208,7 @@ export default function Transactions() {
                 <th>Location</th>
                 <th>User ID</th>
                 <th>Reference</th>
-                <th>Note</th>
+
               </tr>
             </thead>
 
@@ -230,8 +230,12 @@ export default function Transactions() {
                       <td>{getQuantity(transaction)}</td>
                       <td>{getLocation(transaction)}</td>
                       <td>{transaction.userId}</td>
-                      <td>{transaction.reference}</td>
-                      <td>{transaction.note}</td>
+                      <td>
+                        <span className="reference-code">
+                          {transaction.reference}
+                        </span>
+                        <small>{transaction.note}</small>
+                      </td>
                     </tr>
                   );
                 })
