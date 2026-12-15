@@ -73,6 +73,13 @@ export default function Transactions() {
         }
 
         const data = await response.json();
+
+        // Validate data
+        if (!Array.isArray(data.logs)) {
+          throw new Error(
+            "Invalid API response. Expected a logs array."
+          );
+        }
         
         setTransactions(data.logs)
         console.log(data)
