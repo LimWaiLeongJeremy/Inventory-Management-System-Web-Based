@@ -1,7 +1,42 @@
 import Page from "../components/Page.jsx";
+import { useEffect } from "react";
 import "../styles/Transactions.css";
+import { getToken } from "../auth/auth.js";
+
 
 export default function Transactions() {
+  // Fetch transaction logs from Flask.
+  useEffect(() => {
+    async function fetchTransactions() {
+      try {
+
+        const token = getToken();
+
+        if (!token) {
+          throw new Error(
+            "Authentication token not found. Please log in again."
+          );
+        }
+
+        const response = await fetch("/api/logs", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+        
+        console.log(data)
+      } catch (err) {
+        console.error("Transaction log error:", err);
+      } finally {
+      }
+    }
+
+    fetchTransactions();
+  }, []);
+
   return (
     <Page
       title="Transaction log"
