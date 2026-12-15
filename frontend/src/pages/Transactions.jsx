@@ -1,10 +1,12 @@
 import Page from "../components/Page.jsx";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "../styles/Transactions.css";
 import { getToken } from "../auth/auth.js";
 
 
 export default function Transactions() {
+  const [transactions, setTransactions] = useState([]);
+
   // Fetch transaction logs from Flask.
   useEffect(() => {
     async function fetchTransactions() {
@@ -39,6 +41,7 @@ export default function Transactions() {
 
         const data = await response.json();
         
+        setTransactions(data.logs)
         console.log(data)
       } catch (err) {
         console.error("Transaction log error:", err);
