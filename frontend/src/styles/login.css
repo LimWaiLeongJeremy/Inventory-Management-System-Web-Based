@@ -1,43 +1,7 @@
-/* Inter font, stored in assets/fonts (one file covers weights 400-700) */
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
+/* Login page only. Everything is inside .login-page so it can't
+   change the look of other pages (e.g. their forms and labels). */
 
-/* Design tokens */
-:root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --input-border: #d4d7dc;
-  --text: #1c2a30;
-  --text-muted: #5f6b73;
-  --text-subtle: #9aa3a9;
-  --primary: #0b7d72;
-  --primary-hover: #096a61;
-  --primary-soft: #e6f4f1;
-  --error: #b42318;
-  --error-soft: #fef3f2;
-  --radius: 6px;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-p { margin: 0; }
-
-/* Layout */
-.page {
+.login-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -46,7 +10,7 @@ p { margin: 0; }
   padding: 32px 16px;
 }
 
-.card {
+.login-page .card {
   width: 100%;
   max-width: 458px;
   background: var(--card);
@@ -55,7 +19,7 @@ p { margin: 0; }
 }
 
 /* Header */
-.card-header {
+.login-page .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,13 +28,13 @@ p { margin: 0; }
   border-bottom: 1px solid var(--border);
 }
 
-.brand {
+.login-page .brand {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.brand-logo {
+.login-page .brand-logo {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
@@ -83,18 +47,18 @@ p { margin: 0; }
   font-weight: 500;
 }
 
-.brand-name {
+.login-page .brand-name {
   font-size: 13px;
   font-weight: 600;
 }
 
-.brand-sub {
+.login-page .brand-sub {
   margin-top: 2px;
   font-size: 12px;
   color: var(--text-muted);
 }
 
-.badge {
+.login-page .badge {
   padding: 4px 8px;
   border-radius: 4px;
   background: var(--primary-soft);
@@ -105,39 +69,39 @@ p { margin: 0; }
 }
 
 /* Body */
-.card-body {
+.login-page .card-body {
   padding: 32px 32px 30px;
 }
 
-h1 {
+.login-page h1 {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.subtitle {
+.login-page .subtitle {
   margin-top: 12px;
   font-size: 14px;
   color: var(--text-muted);
 }
 
-form { margin-top: 28px; }
+.login-page form { margin-top: 28px; }
 
-label {
+.login-page label {
   display: block;
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 500;
 }
 
-.input-wrap + label { margin-top: 20px; }
+.login-page .input-wrap + label { margin-top: 20px; }
 
-.input-wrap {
+.login-page .input-wrap {
   position: relative;
 }
 
-.input-icon {
+.login-page .input-icon {
   position: absolute;
   top: 50%;
   left: 12px;
@@ -147,7 +111,7 @@ label {
   pointer-events: none;
 }
 
-.input-wrap input {
+.login-page .input-wrap input {
   width: 100%;
   height: 44px;
   padding: 0 44px 0 38px;
@@ -160,17 +124,18 @@ label {
   transition: border-color .15s, box-shadow .15s;
 }
 
-.input-wrap input::placeholder { color: var(--text-subtle); }
+.login-page .input-wrap input::placeholder { color: var(--text-subtle); }
 
-.input-wrap input:focus {
+.login-page .input-wrap input:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(11, 125, 114, .15);
 }
 
-.input-wrap input[aria-invalid="true"] { border-color: var(--error); }
+.login-page .input-wrap input[aria-invalid="true"] { border-color: var(--error); }
 
-.icon-btn {
+/* Show / hide password button inside the password box */
+.login-page .toggle-password {
   position: absolute;
   top: 50%;
   right: 6px;
@@ -186,19 +151,19 @@ label {
   transform: translateY(-50%);
 }
 
-.icon-btn:hover img { filter: brightness(.35); } /* darken the grey icon on hover */
-.icon-btn:focus-visible { outline: 2px solid var(--primary); }
-.icon-btn img { width: 18px; height: 18px; }
+.login-page .toggle-password:hover img { filter: brightness(.35); } /* darken the grey icon on hover */
+.login-page .toggle-password:focus-visible { outline: 2px solid var(--primary); }
+.login-page .toggle-password img { width: 18px; height: 18px; }
 
-/*Remember me / forgot */
-.row {
+/* Remember me / forgot */
+.login-page .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 18px;
 }
 
-.checkbox {
+.login-page .checkbox {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -209,7 +174,7 @@ label {
   cursor: pointer;
 }
 
-.checkbox input {
+.login-page .checkbox input {
   width: 15px;
   height: 15px;
   margin: 0;
@@ -217,17 +182,22 @@ label {
   cursor: pointer;
 }
 
-.link {
+/* Text links styled as buttons (they only show a message) */
+.login-page .link {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--primary);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.link:hover { text-decoration: underline; }
+.login-page .link:hover { text-decoration: underline; }
 
 /* Messages */
-.message {
+.login-page .message {
   margin-top: 18px;
   padding: 10px 12px;
   border-radius: var(--radius);
@@ -236,13 +206,13 @@ label {
   font-size: 13px;
 }
 
-.message.info {
+.login-page .message.info {
   background: var(--primary-soft);
   color: var(--primary);
 }
 
 /* Button */
-.btn-primary {
+.login-page .btn-primary {
   width: 100%;
   height: 44px;
   margin-top: 22px;
@@ -261,13 +231,13 @@ label {
   transition: background .15s;
 }
 
-.btn-primary:hover { background: var(--primary-hover); }
-.btn-primary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn-primary:disabled { opacity: .7; cursor: progress; }
-.btn-primary img { width: 18px; height: 18px; }
+.login-page .btn-primary:hover { background: var(--primary-hover); }
+.login-page .btn-primary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.login-page .btn-primary:disabled { opacity: .7; cursor: progress; }
+.login-page .btn-primary img { width: 18px; height: 18px; }
 
 /* Notice */
-.notice {
+.login-page .notice {
   display: flex;
   gap: 8px;
   margin-top: 28px;
@@ -278,7 +248,7 @@ label {
   line-height: 1.6;
 }
 
-.notice img {
+.login-page .notice img {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
@@ -286,7 +256,7 @@ label {
 }
 
 /* Footer help */
-.help {
+.login-page .help {
   margin-top: 24px;
   font-size: 13px;
   color: var(--text-muted);
@@ -295,7 +265,7 @@ label {
 
 /* Small screens */
 @media (max-width: 480px) {
-  .card-header,
-  .card-body { padding-left: 20px; padding-right: 20px; }
-  h1 { font-size: 24px; }
+  .login-page .card-header,
+  .login-page .card-body { padding-left: 20px; padding-right: 20px; }
+  .login-page h1 { font-size: 24px; }
 }

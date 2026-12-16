@@ -1,52 +1,4 @@
-/* Inter font, stored in assets/fonts (one file covers weights 400-700) */
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-/* Design tokens (same as login.css) */
-:root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --text: #1c2a30;
-  --text-muted: #5f6b73;
-  --text-subtle: #9aa3a9;
-  --primary: #0b7d72;
-  --primary-soft: #e6f4f1;
-  --hover: #f1f3f5;
-  --radius: 6px;
-  --sidebar-width: 248px;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-p { margin: 0; }
-ul { margin: 0; padding: 0; list-style: none; }
-button { font: inherit; color: inherit; }
-
-
-.icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  background-color: currentColor;
-  -webkit-mask: var(--icon) center / contain no-repeat;
-          mask: var(--icon) center / contain no-repeat;
-}
-
-.icon-sm { width: 14px; height: 14px; }
+/* Layout after login: sidebar, top bar, breadcrumb, user menu (used by AppLayout.jsx) */
 
 /* Layout */
 .app {
@@ -97,8 +49,8 @@ button { font: inherit; color: inherit; }
   width: 14px;
   height: 14px;
   background-color: currentColor;
-  -webkit-mask: url("../icons/chevron-right.svg") center / contain no-repeat;
-          mask: url("../icons/chevron-right.svg") center / contain no-repeat;
+  -webkit-mask: url("/icons/chevron-right.svg") center / contain no-repeat;
+          mask: url("/icons/chevron-right.svg") center / contain no-repeat;
 }
 
 .breadcrumb [aria-current="page"] {
