@@ -4,6 +4,7 @@ import "../styles/users.css";
 import { getToken } from "../auth/auth.js";
 
 export default function Users() {
+  const [users, setUsers] = useState([]);
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
       <div className="um">
