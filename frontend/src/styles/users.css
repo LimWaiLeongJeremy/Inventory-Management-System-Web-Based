@@ -24,3 +24,285 @@
     color: #81909b;
     margin: 0;
 }
+
+
+/* Buttons */
+.um button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #e8edef;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.um button:hover:not(:disabled) {
+    background: #fbfcfc;
+}
+
+.um button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.um button.um-primary {
+    background: #07877f;
+    border-color: #07877f;
+    color: white;
+    font-weight: 600;
+}
+
+.um button.um-primary:hover:not(:disabled) {
+    background: #066f68;
+}
+
+
+/* Cards and statistics */
+
+.um-card {
+    background: #ffffff;
+    border: 1px solid #e8edef;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.um-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.um-stat {
+    padding: 18px;
+}
+
+.um-stat>div {
+    display: flex;
+    justify-content: space-between;
+    color: #81909b;
+}
+
+.um-stat strong {
+    display: block;
+    font-size: 27px;
+    margin: 8px 0;
+}
+
+.um-stat p,
+.um-muted,
+.um-footnote {
+    color: #81909b;
+    font-size: 12px;
+}
+
+
+/* Workspace */
+
+/* .um-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.um-with-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+} */
+
+
+
+/* Table */
+
+.um-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.um table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.um th {
+    height: 32px;
+    background: #f8fafb;
+    color: #7b8993;
+    font-size: 9px;
+    font-weight: 500;
+    padding: 0 12px;
+    border-bottom: 1px solid #e8edef;
+}
+
+.um td {
+    height: 43px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 10px;
+    color: #35444e;
+    vertical-align: middle;
+}
+
+.um tbody tr:hover {
+    background: #fbfcfc;
+}
+
+.um-person {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-width: 130px;
+}
+
+.um-person strong {
+    font-weight: 600;
+}
+
+.um-person small {
+    display: block;
+    color: #9aa6ae;
+    margin-top: 3px;
+    font-size: 9px;
+}
+
+.um-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e6eeeb;
+    color: #47655a;
+    font-size: 11px;
+}
+
+
+
+
+/* User details and forms */
+
+.um-panel>header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid #e8edef;
+}
+
+.um-panel h2 {
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.um-panel header p {
+    color: #81909b;
+    font-size: 12px;
+}
+
+.um-panel header button {
+    border: 0;
+    padding: 2px 6px;
+    font-size: 18px;
+}
+
+.um-panel-body {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+}
+
+.um-panel label {
+    display: grid;
+    gap: 7px;
+    font-weight: 500;
+}
+
+.um-panel small {
+    color: #81909b;
+    font-weight: 400;
+}
+
+.um-password {
+    display: flex;
+    position: relative;
+}
+
+.um-password input {
+    padding-right: 42px !important;
+}
+
+.um-password button {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    bottom: 2px;
+    border: 0;
+    padding: 6px;
+}
+
+.um-panel label.um-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.um-check input {
+    accent-color: #07877f;
+}
+
+.um-info {
+    background: #f8fafb;
+    color: #81909b;
+    padding: 12px;
+    border-radius: 6px;
+    line-height: 1.5;
+    font-size: 12px;
+}
+
+.um-panel footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid #e8edef;
+    padding: 16px;
+}
+
+.um-panel dl {
+    display: grid;
+    gap: 15px;
+    margin: 0;
+}
+
+.um-panel dt {
+    color: #81909b;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.um-panel dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+
+
+/* Messages */
+
+.um-alert {
+    padding: 12px;
+    border-radius: 6px;
+    background: #e5f5f1;
+    color: #07877f;
+}
+
+.um-error {
+    background: #fff0ef;
+    color: #d94d47;
+}
