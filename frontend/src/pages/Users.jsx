@@ -63,6 +63,44 @@ useEffect(() => {
           </div>
         </div>
       </div>
+
+      {/* User table */}
+      <div className="um-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {users.length > 0 ? (
+              users.map((user) => (
+                <tr key={user.id}>
+                  <td>{user.full_name}</td>
+                  <td>{user.username}</td>
+                  <td>{user.role}</td>
+                  <td>
+                    {user.is_active ? "Active" : "Inactive"}
+                  </td>
+                  <td>
+                    <button>View</button>
+                    <button>Edit</button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5}>No users found.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       {/* TODO (Figma: User management: stat cards, users table, add / view / edit / delete user.) */}
     </Page>
   );
