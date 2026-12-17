@@ -7,50 +7,62 @@ export default function Users() {
   const [users, setUsers] = useState([]);
 
   // Fetch users from Flask
-useEffect(() => {
-  async function fetchUsers() {
-    try {
-      const token = getToken();
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const token = getToken();
 
-      if (!token) {
-        throw new Error(
-          "Authentication token not found. Please log in again."
-        );
+        if (!token) {
+          throw new Error(
+            "Authentication token not found. Please log in again."
+          );
+        }
+
+        const response = await fetch("/api/user/list", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.status === 401) {
+          throw new Error(
+            "Your session has expired. Please log in again."
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to load users.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.data)) {
+          throw new Error("Invalid API response.");
+        }
+
+        setUsers(data.data);
+        console.log(data.data);
+
+      } catch (err) {
+        console.error("User management error:", err);
       }
-
-      const response = await fetch("/api/user/list", {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.status === 401) {
-        throw new Error(
-          "Your session has expired. Please log in again."
-        );
-      }
-
-      if (!response.ok) {
-        throw new Error("Failed to load users.");
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.data)) {
-        throw new Error("Invalid API response.");
-      }
-
-      setUsers(data.data);
-      console.log(data.data);
-
-    } catch (err) {
-      console.error("User management error:", err);
     }
-  }
 
-  fetchUsers();
-}, []);
+    fetchUsers();
+  }, []);
+
+
+  // Calculate user statistics
+  const totalUsers = users.length;
+
+  const activeUsers = users.filter(
+    (user) => user.is_active === true
+  ).length;
+
+  const inactiveUsers = users.filter(
+    (user) => user.is_active === false
+  ).length;
 
 
   return (
@@ -61,6 +73,24 @@ useEffect(() => {
             <h1>User management</h1>
             <p>Manage your team's details and control access.</p>
           </div>
+        </div>
+      </div>
+
+      {/* User statistics */}
+      <div className="um-stats">
+        <div className="um-stat">
+          <p>Total Users</p>
+          <h2>{totalUsers}</h2>
+        </div>
+
+        <div className="um-stat">
+          <p>Active Users</p>
+          <h2>{activeUsers}</h2>
+        </div>
+
+        <div className="um-stat">
+          <p>Inactive Users</p>
+          <h2>{inactiveUsers}</h2>
         </div>
       </div>
 
