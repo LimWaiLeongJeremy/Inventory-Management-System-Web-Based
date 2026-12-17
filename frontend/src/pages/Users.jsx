@@ -5,6 +5,54 @@ import { getToken } from "../auth/auth.js";
 
 export default function Users() {
   const [users, setUsers] = useState([]);
+
+  // Fetch users from Flask
+useEffect(() => {
+  async function fetchUsers() {
+    try {
+      const token = getToken();
+
+      if (!token) {
+        throw new Error(
+          "Authentication token not found. Please log in again."
+        );
+      }
+
+      const response = await fetch("/api/user/list", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        throw new Error(
+          "Your session has expired. Please log in again."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error("Failed to load users.");
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data.data)) {
+        throw new Error("Invalid API response.");
+      }
+
+      setUsers(data.data);
+      console.log(data.data);
+
+    } catch (err) {
+      console.error("User management error:", err);
+    }
+  }
+
+  fetchUsers();
+}, []);
+
+
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
       <div className="um">
