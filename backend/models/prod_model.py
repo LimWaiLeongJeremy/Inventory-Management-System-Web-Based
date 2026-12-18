@@ -35,6 +35,7 @@ class Stocks:
     zone: str
     bin: str
     status: str
+    location_details: list
 
     @classmethod
     def from_row(cls, columns, row):
