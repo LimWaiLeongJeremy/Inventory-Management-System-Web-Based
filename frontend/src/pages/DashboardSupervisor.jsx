@@ -1,12 +1,621 @@
+// import Page from "../components/Page.jsx";
+
+// export default function DashboardSupervisor() {
+//   return (
+//     <Page title="Overview" crumbs={["Workspace", "Overview"]}>
+//       <h1>Overview</h1>
+//       <p className="page-subtitle">Manage your catalog and give every product a place.</p>
+
+//       {/* TODO (Figma: Supervisor's dashboard: stat cards, storage locations, product catalog.) */}
+//     </Page>
+//   );
+// }
+
+
+
+import { useEffect, useMemo, useState } from "react";
 import Page from "../components/Page.jsx";
+import Icon from "../components/Icon.jsx";
+import { getToken } from "../auth/auth.js";
+import "../styles/dashboardSupervisor.css";
+
+
+
+// Statistics card
+function StatCard({ title, value, description, icon }) {
+  return (
+    <div className="stat-card">
+      <div className="stat-card-top">
+        <span>{title}</span>
+        <Icon name={icon} />
+      </div>
+
+      <h2>{value}</h2>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+// Storage location card
+function LocationCard({ location }) {
+  return (
+    <div className="location-card">
+      <div className="location-header">
+        <div className="location-icon">
+          <Icon name="warehouse" />
+        </div>
+
+        <div className="location-name">
+          <h3>{location.name}</h3>
+          <p>
+            {location.products.length} products
+          </p>
+        </div>
+      </div>
+
+      <div className="location-info">
+        <strong>{location.quantity.toLocaleString()}</strong>
+        <span>Units in stock</span>
+      </div>
+
+      <div className="capacity-text">
+        <span>{location.zones} zones</span>
+        <span>{location.bins} bins</span>
+      </div>
+
+      <div className="location-footer">
+        <span>
+          {location.products.length} products assigned
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function getStockStatus(product) {
+  return product.status || "Unknown";
+}
 
 export default function DashboardSupervisor() {
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [activeTab, setActiveTab] = useState("All products");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All categories");
+  const [selectedProducts, setSelectedProducts] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  // Retrieve products from Flask API
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchProducts() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const token = getToken();
+
+        if (!token) {
+          throw new Error("Please log in again.");
+        }
+
+        const response = await fetch("http://127.0.0.1:5000/api/all_products", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+          throw new Error(
+            data.data || "Unable to retrieve products."
+          );
+        }
+
+        setProducts(data.products || []);
+
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchProducts();
+
+    return () => controller.abort();
+  }, []);
+
+
+
+
+  // Calculate dashboard statistics
+  const totalProducts = products.length;
+
+  const totalLocations = new Set(
+    products
+      .map((p) => p.location)
+      .filter(Boolean)
+  ).size;
+
+  const assignedProducts = products.filter(
+    (p) => p.location && p.location.trim() !== ""
+  ).length;
+
+  const totalBins = new Set(
+    products
+      .filter((p) => p.location && p.bin)
+      .map((p) => `${p.location}-${p.zone}-${p.bin}`)
+  ).size;
+
+  // Calculate stock status counts
+  const lowStockCount = products.filter(
+    (p) => String(p.status || "").trim().toLowerCase() === "low stock"
+  ).length;
+
+  const outOfStockCount = products.filter(
+  (p) => String(p.status || "").trim().toLowerCase() === "out of stock"
+  ).length;
+
+  // Get unique categories
+  const categories = [
+    ...new Set(products.map((p) => p.category).filter(Boolean)),
+  ];
+
+  // Group products by storage location
+  const locations = useMemo(() => {
+    const grouped = {};
+
+    products.forEach((product) => {
+      const name = product.location?.trim();
+
+      if (!name) return;
+
+      if (!grouped[name]) {
+        grouped[name] = {
+          name,
+          products: [],
+          quantity: 0,
+          zones: new Set(),
+          bins: new Set(),
+        };
+      }
+
+      grouped[name].products.push(product);
+      grouped[name].quantity += Number(product.quantity) || 0;
+
+      if (product.zone) {
+        grouped[name].zones.add(product.zone);
+      }
+
+      if (product.bin) {
+        grouped[name].bins.add(product.bin);
+      }
+    });
+
+    return Object.values(grouped).map((location) => ({
+      ...location,
+      zones: location.zones.size,
+      bins: location.bins.size,
+    }));
+  }, [products]);
+
+  
+  // Filter product catalog
+  const filteredProducts = products.filter((product) => {
+    const searchText = search.toLowerCase();
+
+    const matchesSearch =
+      product.name?.toLowerCase().includes(searchText) ||
+      product.sku?.toLowerCase().includes(searchText) ||
+      String(product.barcode).includes(searchText);
+
+    const matchesCategory =
+      category === "All categories" ||
+      product.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
+
+
+  // Select or deselect individual products
+  function toggleProduct(sku) {
+    setSelectedProducts((previous) =>
+      previous.includes(sku)
+        ? previous.filter((item) => item !== sku)
+        : [...previous, sku]
+    );
+  }
+
+  // Select all currently filtered products
+  function toggleAll() {
+    const allSelected = filteredProducts.every(
+      (p) => selectedProducts.includes(p.sku)
+    );
+
+    if (allSelected) {
+      setSelectedProducts((previous) =>
+        previous.filter(
+          (sku) => !filteredProducts.some((p) => p.sku === sku)
+        )
+      );
+    } else {
+      setSelectedProducts((previous) => [
+        ...new Set([
+          ...previous,
+          ...filteredProducts.map((p) => p.sku),
+        ]),
+      ]);
+    }
+  }
+
   return (
     <Page title="Overview" crumbs={["Workspace", "Overview"]}>
-      <h1>Overview</h1>
-      <p className="page-subtitle">Manage your catalog and give every product a place.</p>
 
-      {/* TODO (Figma: Supervisor's dashboard: stat cards, storage locations, product catalog.) */}
+      <div className="supervisor-dashboard">
+
+        {/* Dashboard heading */}
+        <div className="dashboard-heading">
+          <div>
+            <h1>Overview</h1>
+            <p>
+              Manage your catalog and give every product a place.
+            </p>
+          </div>
+
+          <div className="heading-actions">
+            <button
+              className="btn-delete"
+              type="button"
+              disabled={selectedProducts.length === 0}
+              title="Delete functionality not connected yet"
+            >
+              <Icon name="minus" />
+              Delete Product
+            </button>
+
+            <button
+              className="btn-add"
+              type="button"
+              disabled
+              title="Add product functionality not connected yet"
+            >
+              <Icon name="plus" />
+              Add product
+            </button>
+          </div>
+        </div>
+
+        {/* Loading and error messages */}
+        {loading && (
+          <p>Loading dashboard information...</p>
+        )}
+
+        {error && (
+          <div className="dashboard-error">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && (
+          <>
+
+            {/* Dashboard statistics */}
+            <section className="stats-grid">
+
+              <StatCard
+                title="Total products"
+                value={totalProducts}
+                description={`${categories.length} categories`}
+                icon="package"
+              />
+
+              <StatCard
+                title="Storage locations"
+                value={totalLocations}
+                description={`${totalBins} unique bins`}
+                icon="warehouse"
+              />
+
+              <StatCard
+                title="Assigned products"
+                value={`${assignedProducts} / ${totalProducts}`}
+                description="Products with assigned locations"
+                icon="map-pin"
+              />
+
+              <StatCard
+                title="Out of stock"
+                value={outOfStockCount}
+                description={`${lowStockCount} products running low`}
+                icon="chart-no-axes-column"
+              />
+
+            </section>
+
+            {/* Storage locations */}
+            <section className="locations-section">
+
+              <div className="section-heading">
+                <div>
+                  <h2>
+                    Storage locations
+                    <span>{locations.length} locations</span>
+                  </h2>
+
+                  <p>
+                    Organize warehouses, zones, and bins.
+                  </p>
+                </div>
+
+                <button
+                  className="btn-secondary"
+                  type="button"
+                  disabled
+                >
+                  <Icon name="plus" />
+                  Add location
+                </button>
+              </div>
+
+              <div className="locations-grid">
+                {locations.map((location) => (
+                  <LocationCard
+                    key={location.name}
+                    location={location}
+                  />
+                ))}
+
+                {locations.length === 0 && (
+                  <p>No storage locations found.</p>
+                )}
+              </div>
+
+            </section>
+
+            {/* Product catalog */}
+            <section className="catalog-section">
+
+              <div className="catalog-header">
+
+                <div className="catalog-tabs">
+
+                  {[
+                    "All products",
+                    "Low stock",
+                    "Out of stock",
+                  ].map((tab) => {
+
+                    const count =
+                      tab === "All products"
+                        ? totalProducts
+                        : tab === "Low stock"
+                          ? lowStockCount
+                          : outOfStockCount;
+
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        className={
+                          activeTab === tab
+                            ? "tab active"
+                            : "tab"
+                        }
+                        onClick={() => setActiveTab(tab)}
+                      >
+                        {tab}
+                        <span>{count}</span>
+                      </button>
+                    );
+                  })}
+
+                </div>
+
+                <span className="catalog-label">
+                  PRODUCT CATALOG
+                </span>
+
+              </div>
+
+              {/* Search and filters */}
+              <div className="catalog-toolbar">
+
+                <div className="search-box">
+                  <Icon name="search" />
+
+                  <input
+                    type="text"
+                    placeholder="Search by product name, SKU or barcode..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option>All categories</option>
+
+                  {categories.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+
+              </div>
+
+              {/* Product table */}
+              <div className="table-wrapper">
+
+                <table className="product-table">
+
+                  <thead>
+                    <tr>
+                      <th>
+                        <input
+                          type="checkbox"
+                          aria-label="Select all products"
+                          checked={
+                            filteredProducts.length > 0 &&
+                            filteredProducts.every((p) =>
+                              selectedProducts.includes(p.sku)
+                            )
+                          }
+                          onChange={toggleAll}
+                        />
+                      </th>
+
+                      <th>Product</th>
+                      <th>SKU</th>
+                      <th>Category</th>
+                      <th>In stock</th>
+                      <th>Assigned location</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {filteredProducts.map((product) => {
+                      const status = getStockStatus(product);
+
+                      return (
+                        <tr key={product.sku}
+                        onClick={() => setSelectedProduct(product)}
+                        className="clickable-product"
+                        >
+
+                          <td>
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${product.name}`}
+                              checked={selectedProducts.includes(product.sku)}
+                              onChange={() => toggleProduct(product.sku)}
+                            />
+                          </td>
+
+                          <td className="product-name">
+                            <Icon name="package" />
+                            {product.name}
+                          </td>
+
+                          <td>{product.sku}</td>
+
+                          <td>{product.category}</td>
+
+                          <td>
+                            <strong>{product.quantity}</strong>
+                            {" "}{product.unit}
+                            <small>
+                              Min. {product.reorder_level}
+                            </small>
+                          </td>
+
+                          <td>
+                            {product.location || "Unassigned"}
+                            <small>
+                              {product.zone || "-"} / {product.bin || "-"}
+                            </small>
+                          </td>
+
+                          <td>
+                            <span
+                              className={`stock-status ${status
+                                .toLowerCase()
+                                .replaceAll(" ", "-")}`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+
+                        </tr>
+                      );
+                    })}
+
+                    {filteredProducts.length === 0 && (
+                      <tr>
+                        <td colSpan="7" className="empty-products">
+                          No products found.
+                        </td>
+                      </tr>
+                    )}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+              <div className="catalog-footer">
+                <span>
+                  Showing {filteredProducts.length} of {totalProducts} products
+                  {" · "}
+                  {selectedProducts.length} selected
+                </span>
+              </div>
+
+            </section>
+
+            {/* Product details popup */}
+            {selectedProduct && (
+              <div
+                className="product-modal-overlay"
+                onClick={() => setSelectedProduct(null)}
+              >
+                <div
+                  className="product-modal"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="product-modal-header">
+                    <div>
+                      <h2>{selectedProduct.name}</h2>
+                      <p>Product details</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProduct(null)}
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <div className="product-modal-body">
+                    <p><strong>Barcode:</strong> {selectedProduct.barcode}</p>
+                    <p><strong>SKU:</strong> {selectedProduct.sku}</p>
+                    <p><strong>Category:</strong> {selectedProduct.category}</p>
+                    <p><strong>Unit:</strong> {selectedProduct.unit}</p>
+                    <p><strong>Quantity:</strong> {selectedProduct.quantity}</p>
+                    <p><strong>Reorder level:</strong> {selectedProduct.reorder_level}</p>
+                    <p><strong>Location:</strong> {selectedProduct.location || "Unassigned"}</p>
+                    <p><strong>Zone:</strong> {selectedProduct.zone || "-"}</p>
+                    <p><strong>Bin:</strong> {selectedProduct.bin || "-"}</p>
+                    <p><strong>Status:</strong> {selectedProduct.status}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
+          </>
+        )}
+
+      </div>
+
     </Page>
   );
 }
