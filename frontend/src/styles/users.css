@@ -1,3 +1,4 @@
+/* User Management */
 .um {
     width: 100%;
     color: #25333d;
@@ -103,7 +104,7 @@
 
 /* Workspace */
 
-/* .um-workspace {
+.um-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -112,8 +113,57 @@
 
 .um-with-panel {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-} */
+}
 
+
+/* Filters and search */
+
+.um-tabs {
+    display: flex;
+    gap: 16px;
+    padding: 0 16px;
+    border-bottom: 1px solid #e8edef;
+}
+
+.um-tabs button {
+    border: 0;
+    border-radius: 0;
+    padding: 14px 2px;
+    color: #81909b;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+}
+
+.um-tabs button.um-selected {
+    color: #07877f;
+    border-bottom-color: #07877f;
+    font-weight: 600;
+}
+
+.um-tools {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+}
+
+.um input:not([type=checkbox]),
+.um select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #d9e1e5;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #25333d;
+    font: inherit;
+}
+
+.um input:focus,
+.um select:focus,
+.um button:focus-visible {
+    outline: 2px solid #07877f;
+    outline-offset: 2px;
+}
 
 
 /* Table */
