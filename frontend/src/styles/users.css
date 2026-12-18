@@ -234,6 +234,56 @@
 }
 
 
+/* Status badges */
+
+.um-status {
+    display: inline-block;
+    padding: 5px 7px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 550;
+    background: #eef0f2;
+    color: #81909b;
+    white-space: nowrap;
+}
+
+.um-status.um-active {
+    background: #e8f5ed;
+    color: #23794d;
+}
+
+
+/* Actions and pagination */
+
+.um-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.um-actions button {
+    padding: 6px;
+}
+
+.um-actions .um-link {
+    border: 0;
+    color: #07877f;
+}
+
+.um-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: #81909b;
+    font-size: 11px;
+}
+
+.um-pagination>div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
 
 
 /* User details and forms */
@@ -342,7 +392,6 @@
 }
 
 
-
 /* Messages */
 
 .um-alert {
@@ -355,4 +404,29 @@
 .um-error {
     background: #fff0ef;
     color: #d94d47;
+}
+
+
+
+/* Responsive layout */
+
+@media (max-width: 1250px) {
+    .um-with-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .um-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .um-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .um-tools {
+        flex-wrap: wrap;
+    }
 }
