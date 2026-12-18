@@ -3,8 +3,13 @@ import { useEffect, useState } from "react";
 import "../styles/users.css";
 import { getToken } from "../auth/auth.js";
 
+
 export default function Users() {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState([]);   // State variables
+  const [search, setSearch] = useState(""); // ""
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("asc");
+
 
   // Fetch users from Flask
   useEffect(() => {
@@ -65,6 +70,41 @@ export default function Users() {
   ).length;
 
 
+  // Search users by full name or username
+  // const filteredUsers = users.filter((user) =>
+  //   (user.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
+  //   (user.username || "").toLowerCase().includes(search.toLowerCase())
+  // );
+
+
+  // Search and filter users
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      (user.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
+      (user.username || "").toLowerCase().includes(search.toLowerCase());
+
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" && user.is_active === true) ||
+      (statusFilter === "inactive" && user.is_active === false);
+
+    return matchesSearch && matchesStatus;
+  });
+
+  // Sort users alphabetically
+  filteredUsers.sort((a, b) => {
+    const nameA = a.full_name || "";
+    const nameB = b.full_name || "";
+
+    if (sortOrder === "asc") {
+      return nameA.localeCompare(nameB);
+    }
+
+    return nameB.localeCompare(nameA);
+  });
+
+
+// {/* Page heading */}
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
       <div className="um">
@@ -94,6 +134,54 @@ export default function Users() {
         </div>
       </div>
 
+      {/* Filter users by status */}
+      <div className="um-tabs">
+        <button
+          type="button"
+          className={statusFilter === "all" ? "active" : ""}
+          onClick={() => setStatusFilter("all")}
+        >
+          All Users
+        </button>
+
+        <button
+          type="button"
+          className={statusFilter === "active" ? "active" : ""}
+          onClick={() => setStatusFilter("active")}
+        >
+          Active
+        </button>
+
+        <button
+          type="button"
+          className={statusFilter === "inactive" ? "active" : ""}
+          onClick={() => setStatusFilter("inactive")}
+        >
+          Inactive
+        </button>
+      </div>
+
+      {/* Search users */}
+      <div className="um-search">
+        <input
+          type="text"
+          placeholder="Search users..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {/* Sort users */}
+      <div className="um-sort">
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+        >
+          <option value="asc">Name (A-Z)</option>
+          <option value="desc">Name (Z-A)</option>
+        </select>
+      </div>
+
       {/* User table */}
       <div className="um-table-wrap">
         <table>
@@ -108,8 +196,8 @@ export default function Users() {
           </thead>
 
           <tbody>
-            {users.length > 0 ? (
-              users.map((user) => (
+            {filteredUsers.length > 0 ? (
+              filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td>{user.full_name}</td>
                   <td>{user.username}</td>
@@ -125,7 +213,7 @@ export default function Users() {
               ))
             ) : (
               <tr>
-                <td colSpan={5}>No users found.</td>
+                  <td colSpan={5}>No matching users found.</td>
               </tr>
             )}
           </tbody>
