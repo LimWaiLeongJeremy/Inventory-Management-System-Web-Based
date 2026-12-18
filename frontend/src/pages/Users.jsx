@@ -9,6 +9,17 @@ export default function Users() {
   const [search, setSearch] = useState(""); // ""
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("asc");
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("user");
+
+  const [error, setError] = useState("");
+  const [showViewForm, setShowViewForm] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showEditForm, setShowEditForm] = useState(false);
 
 
   // Fetch users from Flask
@@ -104,15 +115,156 @@ export default function Users() {
   });
 
 
-// {/* Page heading */}
+  // CREATE a new user
+  async function addUser(e) {
+    e.preventDefault();
+    setError("");
+
+    try {
+      const token = getToken();
+
+      if (!token) {
+        throw new Error("Please log in again.");
+      }
+
+      const response = await fetch("/api/user/create", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullname: fullName,
+          username: username,
+          password: password,
+          role: role,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(data.message || "Failed to create user.");
+      }
+
+      alert("User created successfully.");
+
+      setFullName("");
+      setUsername("");
+      setPassword("");
+      setRole("user");
+      setShowAddForm(false);
+
+      window.location.reload();
+
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+
+  // READ view selected user details
+  function viewUser(user) {
+    setSelectedUser(user);
+    setShowAddForm(false);
+    setPassword("");
+    setShowViewForm(true);
+    setShowEditForm(false);
+  }
+
+
+  // Open edit user form
+  function editUser(user) {
+    setSelectedUser(user);
+    setFullName(user.full_name);
+    setUsername(user.username);
+    setRole(user.role);
+    setPassword("");
+    setError("");
+
+    setShowAddForm(false);
+    setShowViewForm(false);
+    setShowEditForm(true);
+  }
+
+  // UPDATE existing user
+  async function updateUser(e) {
+    e.preventDefault();
+    setError("");
+
+    try {
+      const token = getToken();
+
+      if (!token) {
+        throw new Error("Please log in again.");
+      }
+
+      const response = await fetch("/api/user/update", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: selectedUser.id,
+          full_name: fullName,
+          username: username,
+          role: role,
+          is_active: selectedUser.is_active,
+          must_change_password: selectedUser.must_change_password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(data.message || "Failed to update user.");
+      }
+
+      alert("User updated successfully.");
+
+      setShowEditForm(false);
+      setSelectedUser(null);
+
+      window.location.reload();
+
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+
+// {/* Page heading and Add New User button */}
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
       <div className="um">
         <div className="um-heading">
           <div>
             <h1>User management</h1>
-            <p>Manage your team's details and control access.</p>
+            <p>
+              Manage your team's details and control access.
+            </p>
           </div>
+
+          <button
+            type="button"
+            className="um-primary"
+            onClick={() => {
+              setError("");
+              setShowViewForm(false);
+              setShowEditForm(false);
+              setSelectedUser(null);
+
+              setFullName("");
+              setUsername("");
+              setPassword("");
+              setRole("user");
+
+              setShowAddForm(true);
+            }}
+          >
+            + Add New User
+          </button>
         </div>
       </div>
 
@@ -206,8 +358,19 @@ export default function Users() {
                     {user.is_active ? "Active" : "Inactive"}
                   </td>
                   <td>
-                    <button>View</button>
-                    <button>Edit</button>
+                    <button
+                      type="button"
+                      onClick={() => viewUser(user)}
+                    >
+                      View
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => editUser(user)}
+                    >
+                      Edit
+                    </button>
                   </td>
                 </tr>
               ))
@@ -219,6 +382,183 @@ export default function Users() {
           </tbody>
         </table>
       </div>
+
+      {/* Add new user form */}
+      {showAddForm && (
+        <div className="um-panel">
+          <h2>Add New User</h2>
+          <p>Enter the new user's details.</p>
+
+          <form onSubmit={addUser}>
+
+            <label>Full Name</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Enter full name"
+              required
+            />
+
+            <label>Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Enter username"
+              required
+            />
+
+            <label>Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              minLength={8}
+              required
+            />
+
+            <label>Role</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              <option value="user">Worker</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="admin">Administrator</option>
+            </select>
+
+            {error && (
+              <p className="um-error">{error}</p>
+            )}
+
+            <div className="um-form-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddForm(false);
+                  setFullName("");
+                  setUsername("");
+                  setPassword("");
+                  setRole("user");
+                  setError("");
+                }}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" className="um-primary">
+                Create User
+              </button>
+            </div>
+
+          </form>
+        </div>
+      )}
+
+      {/* View user details */}
+      {showViewForm && selectedUser && (
+        <div className="um-panel">
+          <h2>View User Details</h2>
+          <p>Information about the selected user.</p>
+
+          <label>User ID</label>
+          <p>{selectedUser.id}</p>
+
+          <label>Full Name</label>
+          <p>{selectedUser.full_name}</p>
+
+          <label>Username</label>
+          <p>{selectedUser.username}</p>
+
+          <label>Role</label>
+          <p>{selectedUser.role}</p>
+
+          <label>Status</label>
+          <p>
+            {selectedUser.is_active ? "Active" : "Inactive"}
+          </p>
+
+          <label>Created Date</label>
+          <p>
+            {selectedUser.created_at
+              ? new Date(selectedUser.created_at).toLocaleDateString()
+              : "—"}
+          </p>
+
+          <div className="um-form-actions">
+            <button
+              type="button"
+              onClick={() => {
+                setShowViewForm(false);
+                setSelectedUser(null);
+              }}
+            >
+              Close
+            </button>
+          </div>
+
+          {/* Edit user form */}
+          {showEditForm && selectedUser && (
+            <div className="um-panel">
+              <h2>Edit User Details</h2>
+              <p>Update the selected user's information.</p>
+
+              <form onSubmit={updateUser}>
+
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+
+                <label>Username</label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+
+                <label>Role</label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                >
+                  <option value="user">Worker</option>
+                  <option value="supervisor">Supervisor</option>
+                  <option value="admin">Administrator</option>
+                </select>
+
+                {error && (
+                  <p className="um-error">{error}</p>
+                )}
+
+                <div className="um-form-actions">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEditForm(false);
+                      setSelectedUser(null);
+                      setError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+
+                  <button type="submit" className="um-primary">
+                    Save Changes
+                  </button>
+                </div>
+
+              </form>
+            </div>
+          )}
+        </div>
+      )}
       {/* TODO (Figma: User management: stat cards, users table, add / view / edit / delete user.) */}
     </Page>
   );
