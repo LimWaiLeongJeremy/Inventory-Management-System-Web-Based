@@ -222,10 +222,19 @@ export default function DashboardSupervisor() {
       String(product.barcode).includes(searchText);
 
     const matchesCategory =
-      category === "All categories" ||
-      product.category === category;
+    category === "All categories" ||
+    product.category === category;
 
-    return matchesSearch && matchesCategory;
+    const status = String(product.status || "")
+      .trim()
+      .toLowerCase();
+
+    const matchesTab =
+      activeTab === "All products" ||
+      (activeTab === "Low stock" && status === "low stock") ||
+      (activeTab === "Out of stock" && status === "out of stock");
+
+    return matchesSearch && matchesCategory && matchesTab;
   });
 
 
@@ -259,6 +268,11 @@ export default function DashboardSupervisor() {
       ]);
     }
   }
+
+
+
+
+
 
   return (
     <Page title="Overview" crumbs={["Workspace", "Overview"]}>
@@ -599,12 +613,38 @@ export default function DashboardSupervisor() {
                     <p><strong>SKU:</strong> {selectedProduct.sku}</p>
                     <p><strong>Category:</strong> {selectedProduct.category}</p>
                     <p><strong>Unit:</strong> {selectedProduct.unit}</p>
-                    <p><strong>Quantity:</strong> {selectedProduct.quantity}</p>
+                    <p><strong>Total Quantity:</strong> {selectedProduct.quantity}</p>
                     <p><strong>Reorder level:</strong> {selectedProduct.reorder_level}</p>
-                    <p><strong>Location:</strong> {selectedProduct.location || "Unassigned"}</p>
-                    <p><strong>Zone:</strong> {selectedProduct.zone || "-"}</p>
-                    <p><strong>Bin:</strong> {selectedProduct.bin || "-"}</p>
                     <p><strong>Status:</strong> {selectedProduct.status}</p>
+
+                    <hr />
+
+                    <h3>Stock by Location</h3>
+
+                    {Array.isArray(selectedProduct.location_details) &&
+                    selectedProduct.location_details.length > 0 ? (
+                      selectedProduct.location_details.map((detail, index) => (
+                        <div
+                          className="location-stock-item"
+                          key={`${detail.location}-${index}`}
+                        >
+                          <p>
+                            <strong>Location:</strong> {detail.location}
+                          </p>
+                          <p>
+                            <strong>Zone:</strong> {detail.zone}
+                          </p>
+                          <p>
+                            <strong>Bin:</strong> {detail.bin}
+                          </p>
+                          <p>
+                            <strong>Quantity:</strong> {detail.quantity} {selectedProduct.unit}
+                          </p>
+                        </div>
+                      ))
+                    ) : (
+                      <p>No location stock details available.</p>
+                    )}
                   </div>
                 </div>
               </div>
