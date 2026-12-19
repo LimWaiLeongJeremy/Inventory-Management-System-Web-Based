@@ -1,7 +1,8 @@
 import os
 
 from flask import Flask
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager 
+from flask_cors import CORS
 
 from datetime import timedelta
 from controllers.loc_controller import  location_bp
@@ -20,6 +21,10 @@ app = Flask(
     static_folder=os.path.join(FRONTEND_DIR, "assets"),
     static_url_path="/assets"
 )
+
+# Allow React frontend to access Flask API
+CORS(app, origins=["http://localhost:5173"])
+
 app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
 app.config["SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
