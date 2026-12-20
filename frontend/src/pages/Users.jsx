@@ -1,7 +1,7 @@
 import Page from "../components/Page.jsx";
 import { useEffect, useState } from "react";
 import "../styles/users.css";
-import { getToken } from "../auth/auth.js";
+import { getToken, getUser } from "../auth/auth.js";
 
 
 export default function Users() {
@@ -233,39 +233,95 @@ export default function Users() {
     }
   }
 
+  // Activate or deactivate user account
+  async function toggleUserStatus(user) {
+    const currentUser = getUser();
+
+    if (String(currentUser?.user_id) === String(user.id)) {
+      alert("You cannot change your own account status.");
+      return;
+    }
+
+    const newStatus = !user.is_active;
+    // prevent the administrator from accidentally disabling their own account
+
+    const action = newStatus ? "activate" : "deactivate";
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action} this user?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const token = getToken();
+
+      if (!token) {
+        throw new Error("Please log in again.");
+      }
+
+      const response = await fetch("/api/user/update", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: user.id,
+          full_name: user.full_name,
+          username: user.username,
+          role: user.role,
+          is_active: newStatus,
+          must_change_password: user.must_change_password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(data.message || "Failed to update status.");
+      }
+
+      alert("User status updated successfully.");
+
+      window.location.reload();
+
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
 
 // {/* Page heading and Add New User button */}
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
-      <div className="um">
-        <div className="um-heading">
-          <div>
-            <h1>User management</h1>
-            <p>
-              Manage your team's details and control access.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="um-primary"
-            onClick={() => {
-              setError("");
-              setShowViewForm(false);
-              setShowEditForm(false);
-              setSelectedUser(null);
-
-              setFullName("");
-              setUsername("");
-              setPassword("");
-              setRole("user");
-
-              setShowAddForm(true);
-            }}
-          >
-            + Add New User
-          </button>
+      <div className="um-heading">
+        <div>
+          <h1>User management</h1>
+          <p>Manage your team's details and control access.</p>
         </div>
+
+        <button
+          type="button"
+          className="um-primary"
+          onClick={() => {
+            setError("");
+            setShowViewForm(false);
+            setShowEditForm(false);
+            setSelectedUser(null);
+
+            setFullName("");
+            setUsername("");
+            setPassword("");
+            setRole("user");
+
+            setShowAddForm(true);
+          }}
+        >
+          + Add New User
+        </button>
       </div>
 
       {/* User statistics */}
@@ -371,12 +427,19 @@ export default function Users() {
                     >
                       Edit
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleUserStatus(user)}
+                    >
+                      {user.is_active ? "Deactivate" : "Activate"}
+                    </button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                  <td colSpan={5}>No matching users found.</td>
+                <td colSpan={5}>No matching users found.</td>
               </tr>
             )}
           </tbody>
@@ -498,68 +561,69 @@ export default function Users() {
               Close
             </button>
           </div>
-
-          {/* Edit user form */}
-          {showEditForm && selectedUser && (
-            <div className="um-panel">
-              <h2>Edit User Details</h2>
-              <p>Update the selected user's information.</p>
-
-              <form onSubmit={updateUser}>
-
-                <label>Full Name</label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-
-                <label>Username</label>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                />
-
-                <label>Role</label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option value="user">Worker</option>
-                  <option value="supervisor">Supervisor</option>
-                  <option value="admin">Administrator</option>
-                </select>
-
-                {error && (
-                  <p className="um-error">{error}</p>
-                )}
-
-                <div className="um-form-actions">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowEditForm(false);
-                      setSelectedUser(null);
-                      setError("");
-                    }}
-                  >
-                    Cancel
-                  </button>
-
-                  <button type="submit" className="um-primary">
-                    Save Changes
-                  </button>
-                </div>
-
-              </form>
-            </div>
-          )}
         </div>
       )}
-      {/* TODO (Figma: User management: stat cards, users table, add / view / edit / delete user.) */}
+
+      {/* Edit user form */}
+      {showEditForm && selectedUser && (
+        <div className="um-panel">
+          <h2>Edit User Details</h2>
+          <p>Update the selected user's information.</p>
+
+          <form onSubmit={updateUser}>
+
+            <label>Full Name</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+
+            <label>Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+
+            <label>Role</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              <option value="user">Worker</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="admin">Administrator</option>
+            </select>
+
+            {error && (
+              <p className="um-error">{error}</p>
+            )}
+
+            <div className="um-form-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowEditForm(false);
+                  setSelectedUser(null);
+                  setError("");
+                }}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" className="um-primary">
+                Save Changes
+              </button>
+            </div>
+
+          </form>
+        </div>
+      )}
+      
     </Page>
   );
 }
+{/* TODO (Figma: User management: stat cards, users table, add / view / edit / delete user.) */ }
