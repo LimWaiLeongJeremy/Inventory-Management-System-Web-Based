@@ -1,17 +1,16 @@
-/* User Management */
+/* User management page */
 .um {
     width: 100%;
     color: #25333d;
-    display: grid;
-    gap: 18px;
-    font-size: 12px;
 }
 
+/* Page heading */
 .um-heading {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 16px;
+    margin-bottom: 18px;
 }
 
 .um-heading h1 {
@@ -26,391 +25,307 @@
     margin: 0;
 }
 
-
-/* Buttons */
-.um button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid #e8edef;
-    border-radius: 6px;
-    background: #ffffff;
-    padding: 8px 12px;
-    cursor: pointer;
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.um button:hover:not(:disabled) {
-    background: #fbfcfc;
-}
-
-.um button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.um button.um-primary {
+/* Primary button */
+.um-primary {
     background: #07877f;
-    border-color: #07877f;
     color: white;
-    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 12px;
+    cursor: pointer;
 }
 
-.um button.um-primary:hover:not(:disabled) {
-    background: #066f68;
+.um-primary:hover {
+    background: #066e68;
 }
 
 
-/* Cards and statistics */
-
-.um-card {
-    background: #ffffff;
-    border: 1px solid #e8edef;
-    border-radius: 10px;
-    min-width: 0;
-}
-
+/* User statistics */
 .um-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
+    margin-bottom: 20px;
 }
 
 .um-stat {
+    background: white;
+    border: 1px solid #e8edef;
+    border-radius: 8px;
     padding: 18px;
 }
 
-.um-stat>div {
-    display: flex;
-    justify-content: space-between;
-    color: #81909b;
-}
-
-.um-stat strong {
-    display: block;
-    font-size: 27px;
-    margin: 8px 0;
-}
-
-.um-stat p,
-.um-muted,
-.um-footnote {
-    color: #81909b;
+.um-stat p {
     font-size: 12px;
+    color: #81909b;
+    margin: 0 0 10px;
+}
+
+.um-stat h2 {
+    font-size: 26px;
+    font-weight: 650;
+    margin: 0;
+}
+
+.um-stat:nth-child(2) h2 {
+    color: #07877f;
+}
+
+.um-stat:nth-child(3) h2 {
+    color: #d94d47;
 }
 
 
-/* Workspace */
-
-.um-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-}
-
-.um-with-panel {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-}
-
-
-/* Filters and search */
-
+/* Filter tabs */
 .um-tabs {
     display: flex;
-    gap: 16px;
-    padding: 0 16px;
+    gap: 10px;
+    margin-bottom: 15px;
     border-bottom: 1px solid #e8edef;
 }
 
 .um-tabs button {
-    border: 0;
-    border-radius: 0;
-    padding: 14px 2px;
-    color: #81909b;
     background: transparent;
-    border-bottom: 2px solid transparent;
+    border: none;
+    padding: 10px 15px;
+    font-size: 12px;
+    color: #81909b;
+    cursor: pointer;
 }
 
-.um-tabs button.um-selected {
+.um-tabs button.active {
     color: #07877f;
-    border-bottom-color: #07877f;
+    border-bottom: 2px solid #07877f;
     font-weight: 600;
 }
 
-.um-tools {
-    display: flex;
-    gap: 10px;
-    padding: 14px 16px;
+.um-tabs button:hover {
+    color: #07877f;
 }
 
-.um input:not([type=checkbox]),
-.um select {
-    width: 100%;
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid #d9e1e5;
+
+/* Search users */
+.um-search {
+    display: inline-block;
+    margin-bottom: 15px;
+    margin-right: 10px;
+}
+
+.um-search input {
+    width: 220px;
+    padding: 9px 12px;
+    border: 1px solid #dce3e7;
     border-radius: 6px;
-    background: #ffffff;
-    color: #25333d;
-    font: inherit;
+    font-size: 12px;
+    outline: none;
 }
 
-.um input:focus,
-.um select:focus,
-.um button:focus-visible {
-    outline: 2px solid #07877f;
-    outline-offset: 2px;
+/* Sort users */
+.um-sort {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.um-sort select {
+    padding: 9px 12px;
+    border: 1px solid #dce3e7;
+    border-radius: 6px;
+    background: white;
+    color: #35444e;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.um-search input:focus,
+.um-sort select:focus {
+    border-color: #07877f;
 }
 
 
-/* Table */
-
+/* User table */
 .um-table-wrap {
     width: 100%;
     overflow-x: auto;
+    background: white;
+    border: 1px solid #e8edef;
+    border-radius: 8px;
 }
 
-.um table {
+.um-table-wrap table {
     width: 100%;
     border-collapse: collapse;
     white-space: nowrap;
     text-align: left;
 }
 
-.um th {
+.um-table-wrap th {
     height: 32px;
     background: #f8fafb;
     color: #7b8993;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 500;
     padding: 0 12px;
     border-bottom: 1px solid #e8edef;
 }
 
-.um td {
+.um-table-wrap td {
     height: 43px;
     padding: 7px 12px;
     border-bottom: 1px solid #edf0f2;
-    font-size: 10px;
+    font-size: 12px;
     color: #35444e;
     vertical-align: middle;
 }
 
-.um tbody tr:hover {
+.um-table-wrap tr:hover td {
     background: #fbfcfc;
 }
 
-.um-person {
-    display: flex;
-    gap: 9px;
-    align-items: center;
-    min-width: 130px;
-}
-
-.um-person strong {
-    font-weight: 600;
-}
-
-.um-person small {
-    display: block;
-    color: #9aa6ae;
-    margin-top: 3px;
-    font-size: 9px;
-}
-
-.um-avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #e6eeeb;
-    color: #47655a;
-    font-size: 11px;
-}
-
-
-/* Status badges */
-
-.um-status {
-    display: inline-block;
-    padding: 5px 7px;
+/* Action buttons */
+.um-table-wrap button {
+    background: white;
+    border: 1px solid #dce3e7;
     border-radius: 4px;
-    font-size: 9px;
-    font-weight: 550;
-    background: #eef0f2;
-    color: #81909b;
-    white-space: nowrap;
-}
-
-.um-status.um-active {
-    background: #e8f5ed;
-    color: #23794d;
-}
-
-
-/* Actions and pagination */
-
-.um-actions {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.um-actions button {
-    padding: 6px;
-}
-
-.um-actions .um-link {
-    border: 0;
-    color: #07877f;
-}
-
-.um-pagination {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    color: #81909b;
+    padding: 6px 10px;
+    margin-right: 5px;
     font-size: 11px;
+    color: #35444e;
+    cursor: pointer;
 }
 
-.um-pagination>div {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-
-/* User details and forms */
-
-.um-panel>header {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    padding: 16px;
-    border-bottom: 1px solid #e8edef;
-}
-
-.um-panel h2 {
-    font-size: 16px;
-    margin: 0 0 5px;
-}
-
-.um-panel header p {
-    color: #81909b;
-    font-size: 12px;
-}
-
-.um-panel header button {
-    border: 0;
-    padding: 2px 6px;
-    font-size: 18px;
-}
-
-.um-panel-body {
-    display: grid;
-    gap: 16px;
-    padding: 18px;
-}
-
-.um-panel label {
-    display: grid;
-    gap: 7px;
-    font-weight: 500;
-}
-
-.um-panel small {
-    color: #81909b;
-    font-weight: 400;
-}
-
-.um-password {
-    display: flex;
-    position: relative;
-}
-
-.um-password input {
-    padding-right: 42px !important;
-}
-
-.um-password button {
-    position: absolute;
-    right: 2px;
-    top: 2px;
-    bottom: 2px;
-    border: 0;
-    padding: 6px;
-}
-
-.um-panel label.um-check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.um-check input {
-    accent-color: #07877f;
-}
-
-.um-info {
-    background: #f8fafb;
-    color: #81909b;
-    padding: 12px;
-    border-radius: 6px;
-    line-height: 1.5;
-    font-size: 12px;
-}
-
-.um-panel footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    border-top: 1px solid #e8edef;
-    padding: 16px;
-}
-
-.um-panel dl {
-    display: grid;
-    gap: 15px;
-    margin: 0;
-}
-
-.um-panel dt {
-    color: #81909b;
-    font-size: 12px;
-    margin-bottom: 4px;
-}
-
-.um-panel dd {
-    margin: 0;
-    font-weight: 500;
-}
-
-
-/* Messages */
-
-.um-alert {
-    padding: 12px;
-    border-radius: 6px;
+.um-table-wrap button:hover {
     background: #e5f5f1;
     color: #07877f;
 }
 
-.um-error {
+
+/* User status */
+.um-status {
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.um-active {
+    background: #e5f5f1;
+    color: #07877f;
+}
+
+.um-inactive {
     background: #fff0ef;
     color: #d94d47;
 }
 
 
+/* User details panel */
+.um-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 360px;
+    max-width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+    background: white;
+    padding: 24px;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.12);
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.um-panel h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    color: #25333d;
+}
+
+.um-panel p {
+    font-size: 12px;
+    color: #81909b;
+    margin: 0 0 18px;
+}
+
+.um-panel label {
+    display: block;
+    font-size: 12px;
+    font-weight: 550;
+    color: #35444e;
+    margin-bottom: 6px;
+}
+
+.um-panel input,
+.um-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #dce3e7;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 12px;
+}
+
+.um-panel input:focus,
+.um-panel select:focus {
+    outline: none;
+    border-color: #07877f;
+}
+
+/* Form buttons */
+.um-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.um-form-actions button:not(.um-primary) {
+    background: white;
+    color: #35444e;
+    border: 1px solid #dce3e7;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+/* Error message */
+.um-panel .um-error {
+    color: #d94d47;
+    font-size: 12px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .um-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .um-heading {
+        flex-wrap: wrap;
+    }
+
+    .um-search input {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+/* Consistent form button sizes */
+.um-form-actions button {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 16px;
+    min-height: 38px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 
 /* Responsive layout */
 
-@media (max-width: 1250px) {
+/* @media (max-width: 1250px) {
     .um-with-panel {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -429,4 +344,4 @@
     .um-tools {
         flex-wrap: wrap;
     }
-}
+} */

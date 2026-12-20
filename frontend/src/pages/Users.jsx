@@ -411,7 +411,13 @@ export default function Users() {
                   <td>{user.username}</td>
                   <td>{user.role}</td>
                   <td>
-                    {user.is_active ? "Active" : "Inactive"}
+                    <span
+                      className={user.is_active
+                        ? "um-status um-active"
+                        : "um-status um-inactive"}
+                    >
+                      {user.is_active ? "Active" : "Inactive"}
+                    </span>
                   </td>
                   <td>
                     <button
