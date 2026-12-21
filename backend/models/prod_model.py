@@ -36,6 +36,7 @@ class Stocks:
     bin: str
     status: str
     location_details: list
+    is_active: bool
 
     @classmethod
     def from_row(cls, columns, row):

@@ -14,6 +14,7 @@ from repo.prod_repo import (
     add_stock_repo,
     get_product_detail_by_id_repo,
     update_product_detail_by_id_repo,
+    archive_product_repo,
 
 )
 from repo.logs_repo import (
@@ -394,6 +395,29 @@ def get_all_products_svc():
             return False, "No products found"
 
         return True, products
+
+    except Exception:
+        conn.rollback()
+        traceback.print_exc()
+        raise
+
+    finally:
+        conn.close()
+
+
+def archive_product_svc(product_barcode):
+    conn = get_db_connection()
+
+    try:
+        success = archive_product_repo(conn, product_barcode)
+
+        if not success:
+            conn.rollback()
+            return False, "Product not found or already archived"
+
+        conn.commit()
+
+        return True, "Product archived successfully"
 
     except Exception:
         conn.rollback()

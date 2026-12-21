@@ -19,6 +19,7 @@ from services.prod_svc import (
     add_stock_svc,
     get_product_detail_by_id_svc,
     update_product_detail_by_id_svc,
+    archive_product_svc,
 
 )
 
@@ -710,3 +711,59 @@ def _get_products_by_status(stock_status):
             "status": "error",
             "data": "Internal server error"
         }), 500
+
+
+@product_bp.route('/api/product/archive', methods=['PATCH'])
+@jwt_required()
+def archive_product_api():
+
+    # Check user permission
+    claims = get_jwt()
+
+    if claims.get("role") == "user":
+        return jsonify({
+            "status": "error",
+            "data": "Forbidden"
+        }), 403
+
+    # Get JSON data
+    data = request.get_json()
+
+    if data is None:
+        return jsonify({
+            "status": "error",
+            "data": "Invalid or missing JSON data"
+        }), 400
+
+    product_barcode = data.get('product_barcode', '')
+
+    # Validate barcode
+    if not isinstance(product_barcode, str) or not product_barcode:
+        return jsonify({
+            "status": "error",
+            "data": "Product barcode cannot be empty"
+        }), 400
+
+    try:
+        success, message = archive_product_svc(product_barcode)
+
+        if not success:
+            return jsonify({
+                "status": "error",
+                "data": message
+            }), 404
+
+        return jsonify({
+            "status": "success",
+            "data": message
+        }), 200
+
+    except Exception:
+        traceback.print_exc()
+
+        return jsonify({
+            "status": "error",
+            "data": "Internal server error"
+        }), 500
+
+    
