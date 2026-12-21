@@ -87,6 +87,7 @@ export default function DashboardSupervisor() {
   const [category, setCategory] = useState("All categories");
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [showAddProduct, setShowAddProduct] = useState(false);
 
   // Retrieve products from Flask API
   useEffect(() => {
@@ -287,28 +288,6 @@ export default function DashboardSupervisor() {
               Manage your catalog and give every product a place.
             </p>
           </div>
-
-          <div className="heading-actions">
-            <button
-              className="btn-delete"
-              type="button"
-              disabled={selectedProducts.length === 0}
-              title="Delete functionality not connected yet"
-            >
-              <Icon name="minus" />
-              Delete Product
-            </button>
-
-            <button
-              className="btn-add"
-              type="button"
-              disabled
-              title="Add product functionality not connected yet"
-            >
-              <Icon name="plus" />
-              Add product
-            </button>
-          </div>
         </div>
 
         {/* Loading and error messages */}
@@ -470,6 +449,28 @@ export default function DashboardSupervisor() {
                   ))}
                 </select>
 
+                <div className="heading-actions">
+                  <button
+                    className="btn-delete"
+                    type="button"
+                    disabled={selectedProducts.length === 0}
+                    onClick={handleDeleteProducts}
+                    title="Delete functionality not connected yet"
+                  >
+                    <Icon name="minus" />
+                    Delete Product
+                  </button>
+
+                  <button
+                    className="btn-add"
+                    type="button"
+                    onClick={() => setShowAddProduct(true)}
+                    title="Add product functionality not connected yet"
+                  >
+                    <Icon name="plus" />
+                    Add product
+                  </button>
+                </div>
               </div>
 
               {/* Product table */}
@@ -482,15 +483,15 @@ export default function DashboardSupervisor() {
                       <th>
                         <input
                           type="checkbox"
-                          aria-label="Select all products"
                           checked={
-                            filteredProducts.length > 0 &&
-                            filteredProducts.every((p) =>
-                              selectedProducts.includes(p.sku)
-                            )
-                          }
-                          onChange={toggleAll}
-                        />
+                          filteredProducts.length > 0 &&
+                          filteredProducts.every((p) =>
+                            selectedProducts.includes(p.sku)
+                          )
+                        }
+                        onChange={toggleAll}
+                        aria-label="Select all products"
+                      />
                       </th>
 
                       <th>Product</th>
@@ -519,6 +520,7 @@ export default function DashboardSupervisor() {
                               aria-label={`Select ${product.name}`}
                               checked={selectedProducts.includes(product.sku)}
                               onChange={() => toggleProduct(product.sku)}
+                              onClick={(e) => e.stopPropagation()}
                             />
                           </td>
 
