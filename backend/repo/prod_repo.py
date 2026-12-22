@@ -11,6 +11,7 @@ from .query.prod_qry import (
     ADD_STOCK,
     GET_PRODUCT_DETAIL_BY_ID,
     UDT_PRODUCT_DETAIL_BY_ID,
+    ARCHIVE_PRODUCT,
 )
 from .query.logs_qry import IST_TXN_LOGS
 
@@ -174,6 +175,20 @@ def get_all_products_repo(conn):
             for row in rows
         ]
         return products
+    finally:
+        cursor.close()
+
+def archive_product_repo(conn, product_barcode):
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            ARCHIVE_PRODUCT,
+            (product_barcode,)
+        )
+
+        return cursor.rowcount > 0
+
     finally:
         cursor.close()
 

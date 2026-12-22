@@ -204,6 +204,7 @@ GET_ALL_PRODUCTS = """
         p.category,
         p.unit,
         p.reorder_level,
+        p.is_active,
 
         COALESCE(SUM(sl.quantity), 0) AS quantity,
 
@@ -286,6 +287,8 @@ GET_ALL_PRODUCTS = """
     LEFT JOIN zones z
         ON b.zone_id = z.id
 
+    WHERE p.is_active = TRUE
+
     GROUP BY
         p.barcode,
         p.sku,
@@ -295,6 +298,14 @@ GET_ALL_PRODUCTS = """
         p.reorder_level
 
     ORDER BY p.barcode
+"""
+
+ARCHIVE_PRODUCT ="""
+        UPDATE products
+        SET is_active = FALSE
+        WHERE barcode = %s
+        AND is_active = TRUE;
+    
 """
 
 
