@@ -91,6 +91,10 @@ export default function DashboardSupervisor() {
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [deleteAction, setDeleteAction] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [productLocations, setProductLocations] = useState({});
+  const [selectedLocations, setSelectedLocations] = useState({});
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
 
   // Retrieve products from Flask API
@@ -143,6 +147,203 @@ export default function DashboardSupervisor() {
   }, []);
 
 
+  // Handle delete confirmation
+  async function handleDeleteConfirm() {
+  if (!deleteAction || selectedProducts.length === 0) {
+    return;
+  }
+
+  try {
+    setDeleteLoading(true);
+
+    const token = getToken();
+
+    if (!token) {
+      throw new Error("Please log in again.");
+    }
+
+    // Find the selected products using their SKU
+    const selectedItems = products.filter((product) =>
+      selectedProducts.includes(product.sku)
+    );
+
+    // OPTION 1: Archive selected products
+    if (deleteAction === "archive") {
+      for (const product of selectedItems) {
+        const response = await fetch(
+          "http://127.0.0.1:5000/api/product/archive",
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              product_barcode: String(product.barcode),
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+          throw new Error(
+            `${product.name}: ${data.data || "Archive failed"}`
+          );
+        }
+      }
+
+      alert("Selected products archived successfully.");
+
+      // Remove archived products from the dashboard
+      setProducts((previous) =>
+        previous.filter(
+          (product) => !selectedProducts.includes(product.sku)
+        )
+      );
+
+      setSelectedProducts([]);
+      setShowDeletePopup(false);
+      setDeleteAction("");
+    }
+
+    // OPTION 2: Delete stock from a location
+    if (deleteAction === "location") {
+      for (const product of selectedItems) {
+        const locationId = selectedLocations[product.sku];
+
+        if (!locationId) {
+          throw new Error(
+            `Please select a location for ${product.name}.`
+          );
+        }
+
+        const response = await fetch(
+          "http://127.0.0.1:5000/api/product/delete",
+          {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              location_id: Number(locationId),
+              product_barcode: String(product.barcode),
+              reference: "Frontend deletion test",
+              note: "Testing zero-stock location deletion",
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+          throw new Error(
+            `${product.name}: ${data.data || "Deletion failed"}`
+          );
+        }
+      }
+
+      alert("Deletion test completed successfully.");
+
+      setShowDeletePopup(false);
+      setDeleteAction("");
+      setSelectedProducts([]);
+      setSelectedLocations({});
+    }
+
+  } catch (err) {
+    alert(err.message);
+
+  } finally {
+    setDeleteLoading(false);
+  }
+}
+
+
+// Retrieve locations
+async function loadProductLocations() {
+  try {
+    setLocationLoading(true);
+    setLocationError("");
+
+    const token = getToken();
+
+    if (!token) {
+      throw new Error("Please log in again.");
+    }
+
+    // Retrieve all locations
+    const locationResponse = await fetch(
+      "http://127.0.0.1:5000/api/location",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const locationData = await locationResponse.json();
+
+    if (!locationResponse.ok || locationData.status !== "success") {
+      throw new Error(locationData.data || "Unable to retrieve locations.");
+    }
+
+    const allLocations = locationData.locations || [];
+
+    // Find selected products
+    const selectedItems = products.filter((product) =>
+      selectedProducts.includes(product.sku)
+    );
+
+    const locationsByProduct = {};
+
+    // Retrieve stock details for each selected product
+    for (const product of selectedItems) {
+      const response = await fetch(
+        `http://127.0.0.1:5000/api/product/${product.barcode}/summary`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(
+          `${product.name}: ${data.data || "Unable to retrieve stock details."}`
+        );
+      }
+
+      const stockRecords = data.products || [];
+
+      // Match every location with this product's stock record
+      locationsByProduct[product.sku] = allLocations.map((location) => {
+        const stock = stockRecords.find(
+          (item) => Number(item.location_id) === Number(location.id)
+        );
+
+        return {
+          location_id: location.id,
+          location_name: location.name,
+          location_code: location.location_code,
+          quantity: stock ? Number(stock.quantity) : null,
+          hasStockRecord: Boolean(stock),
+        };
+      });
+    }
+
+    setProductLocations(locationsByProduct);
+
+  } catch (err) {
+    setLocationError(err.message);
+
+  } finally {
+    setLocationLoading(false);
+  }
+}
 
 
   // Calculate dashboard statistics
@@ -699,7 +900,11 @@ export default function DashboardSupervisor() {
                     <button
                       type="button"
                       className="delete-choice"
-                      onClick={() => setDeleteAction("location")}
+                      onClick={() => {
+                        setDeleteAction("location");
+                        setSelectedLocations({});
+                        loadProductLocations();
+                      }}
                     >
                       <Icon name="map-pin" />
                       <div>
@@ -727,12 +932,71 @@ export default function DashboardSupervisor() {
                       </div>
                     </button>
 
-                    {deleteAction && (
+                    {deleteAction === "location" && (
+                      <div className="location-selection">
+
+                        <h3>Select a location for each product</h3>
+
+                        {locationLoading && <p>Loading locations...</p>}
+
+                        {locationError && (
+                          <p className="error-message">{locationError}</p>
+                        )}
+
+                        {!locationLoading && !locationError &&
+                          selectedProducts.map((sku) => {
+                            const product = products.find((p) => p.sku === sku);
+
+                            if (!product) return null;
+
+                            const locations = productLocations[sku] || [];
+
+                            return (
+                              <div className="product-location-row" key={sku}>
+
+                                <strong>{product.name}</strong>
+
+                                <select
+                                  value={selectedLocations[sku] || ""}
+                                  onChange={(e) =>
+                                    setSelectedLocations((previous) => ({
+                                      ...previous,
+                                      [sku]: e.target.value,
+                                    }))
+                                  }
+                                >
+                                  <option value="">Select a location</option>
+
+                                  {locations.map((location) => (
+                                    <option
+                                      key={location.location_id}
+                                      value={location.location_id}
+                                      disabled={
+                                        !location.hasStockRecord ||
+                                        location.quantity !== 0
+                                      }
+                                    >
+                                      {location.location_name} ({location.location_code})
+                                      {!location.hasStockRecord
+                                        ? " - No stock record"
+                                        : location.quantity !== 0
+                                        ? ` - ${location.quantity} in stock`
+                                        : " - Zero stock"}
+                                    </option>
+                                  ))}
+                                </select>
+
+                              </div>
+                            );
+                          })
+                        }
+
+                      </div>
+                    )}
+
+                    {deleteAction === "archive" && (
                       <p className="delete-choice-selected">
-                        Selected action:{" "}
-                        {deleteAction === "archive"
-                          ? "Archive product"
-                          : "Delete stock from a location"}
+                        Selected action: Archive product
                       </p>
                     )}
 
@@ -753,7 +1017,23 @@ export default function DashboardSupervisor() {
                       <button
                         type="button"
                         className="btn-delete"
-                        disabled={!deleteAction || deleteLoading}
+                        disabled={
+                          !deleteAction ||
+                          deleteLoading ||
+                          (
+                            deleteAction === "location" &&
+                            selectedProducts.some((sku) => {
+                              const location = (productLocations[sku] || []).find(
+                                (item) =>
+                                  String(item.location_id) === String(selectedLocations[sku])
+                              );
+
+                              return !location ||
+                                !location.hasStockRecord ||
+                                location.quantity !== 0;
+                            })
+                          )
+                        }
                         onClick={handleDeleteConfirm}
                       >
                         {deleteLoading ? "Processing..." : "Confirm"}
