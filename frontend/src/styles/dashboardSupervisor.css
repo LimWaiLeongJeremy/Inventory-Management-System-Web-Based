@@ -561,3 +561,46 @@ button:disabled {
   border-bottom: 1px solid #eee;
   margin: 0;
 }
+
+/* Delete product popup choices */
+.delete-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.delete-choice:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.delete-choice strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.delete-choice p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.delete-choice-selected {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.delete-popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}

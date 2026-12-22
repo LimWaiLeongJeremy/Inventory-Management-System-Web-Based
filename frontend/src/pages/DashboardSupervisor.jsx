@@ -88,6 +88,10 @@ export default function DashboardSupervisor() {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [deleteAction, setDeleteAction] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
 
   // Retrieve products from Flask API
   useEffect(() => {
@@ -454,8 +458,7 @@ export default function DashboardSupervisor() {
                     className="btn-delete"
                     type="button"
                     disabled={selectedProducts.length === 0}
-                    onClick={handleDeleteProducts}
-                    title="Delete functionality not connected yet"
+                    onClick={() => setShowDeletePopup(true)}
                   >
                     <Icon name="minus" />
                     Delete Product
@@ -651,6 +654,117 @@ export default function DashboardSupervisor() {
                 </div>
               </div>
             )}
+
+            {/* Delete Product popup */}
+            {showDeletePopup && (
+              <div
+                className="product-modal-overlay"
+                onClick={() => {
+                  setShowDeletePopup(false);
+                  setDeleteAction("");
+                  setSelectedProducts([]);
+                }}
+              >
+                <div
+                  className="product-modal"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="product-modal-header">
+                    <div>
+                      <h2>Delete Product</h2>
+                      <p>
+                        {selectedProducts.length} product(s) selected
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeletePopup(false);
+                        setDeleteAction("");
+                        setSelectedProducts([]);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <div className="product-modal-body">
+
+                    <p>
+                      What would you like to do with the selected products?
+                    </p>
+
+                    {/* Option 1 */}
+                    <button
+                      type="button"
+                      className="delete-choice"
+                      onClick={() => setDeleteAction("location")}
+                    >
+                      <Icon name="map-pin" />
+                      <div>
+                        <strong>Delete stock from a location</strong>
+                        <p>
+                          Remove a zero-quantity stock record
+                          from a selected location.
+                        </p>
+                      </div>
+                    </button>
+
+                    {/* Option 2 */}
+                    <button
+                      type="button"
+                      className="delete-choice"
+                      onClick={() => setDeleteAction("archive")}
+                    >
+                      <Icon name="archive" />
+                      <div>
+                        <strong>Archive product</strong>
+                        <p>
+                          Hide products from the active catalogue
+                          while keeping their history.
+                        </p>
+                      </div>
+                    </button>
+
+                    {deleteAction && (
+                      <p className="delete-choice-selected">
+                        Selected action:{" "}
+                        {deleteAction === "archive"
+                          ? "Archive product"
+                          : "Delete stock from a location"}
+                      </p>
+                    )}
+
+                    <div className="delete-popup-actions">
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => {
+                          setShowDeletePopup(false);
+                          setDeleteAction("");
+                          setSelectedProducts([]);
+                        }}
+                        disabled={deleteLoading}
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-delete"
+                        disabled={!deleteAction || deleteLoading}
+                        onClick={handleDeleteConfirm}
+                      >
+                        {deleteLoading ? "Processing..." : "Confirm"}
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            )}
+
 
 
           </>
