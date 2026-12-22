@@ -47,6 +47,7 @@ GET_LOCATION_BY_PRODUCT = """
         p.reorder_level, 
         st.quantity quantity, 
         l.code location, 
+        l.id location_id,
         b.zone_id zone, 
         st.bin_id bin
     FROM 

@@ -409,6 +409,21 @@ def archive_product_svc(product_barcode):
     conn = get_db_connection()
 
     try:
+        # Retrieve all locations belonging to this product
+        _, locations = get_location_by_product_id_repo(
+            conn, product_barcode
+        )
+
+        # Check stock quantity at every location
+        for location in locations:
+            if location.quantity > 0:
+                conn.rollback()
+                return False, (
+                    "Cannot archive product because stock still "
+                    "exists at one or more locations."
+                )
+
+        # Archive product
         success = archive_product_repo(conn, product_barcode)
 
         if not success:

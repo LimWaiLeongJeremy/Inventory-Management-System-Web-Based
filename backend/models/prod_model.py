@@ -10,6 +10,7 @@ class Product:
     reorder_level: int
     quantity: int
     location: str
+    location_id: int
     zone: int
     bin: int
 
