@@ -280,7 +280,7 @@
     margin-top: 20px;
 }
 
-.um-form-actions button:not(.um-primary) {
+.um-form-actions button:not(.um-primary):not(.um-danger) {
     background: white;
     color: #35444e;
     border: 1px solid #dce3e7;
@@ -320,6 +320,109 @@
     min-height: 38px;
     border-radius: 6px;
     cursor: pointer;
+}
+
+
+/* Confirmation overlay */
+.um-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+/* Confirmation dialog */
+.um-confirm {
+    width: 380px;
+    max-width: 90%;
+    box-sizing: border-box;
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.um-confirm h2 {
+    font-size: 20px;
+    font-weight: 650;
+    color: #25333d;
+    margin: 0 0 15px;
+}
+
+.um-confirm p {
+    font-size: 13px;
+    color: #65747e;
+    line-height: 1.6;
+    margin: 0 0 12px;
+}
+
+/* Deactivate button */
+.um-danger {
+    background: #d94d47;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.um-danger:hover {
+    background: #bf3d37;
+}
+
+/* Disabled action button */
+.um-table-wrap button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Success notification */
+.um-toast {
+    position: fixed;
+    top: 80px;
+    right: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    border: 1px solid #dce3e7;
+    border-left: 4px solid #07877f;
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 3000;
+}
+
+.um-toast strong {
+    font-size: 14px;
+    color: #07877f;
+}
+
+.um-toast p {
+    font-size: 12px;
+    color: #35444e;
+    margin: 5px 0 0;
+}
+
+.um-toast button {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    color: #81909b;
+    cursor: pointer;
+}
+
+.um-toast button:hover {
+    color: #25333d;
 }
 
 

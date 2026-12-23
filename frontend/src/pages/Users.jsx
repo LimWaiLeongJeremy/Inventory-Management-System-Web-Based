@@ -20,6 +20,8 @@ export default function Users() {
   const [showViewForm, setShowViewForm] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [confirmUser, setConfirmUser] = useState(null);
+  const [notification, setNotification] = useState("");
 
 
   // Fetch users from Flask
@@ -67,6 +69,20 @@ export default function Users() {
 
     fetchUsers();
   }, []);
+
+
+  // Automatically close notification
+  useEffect(() => {
+    if (!notification) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setNotification("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
 
 
   // Calculate user statistics
@@ -242,18 +258,8 @@ export default function Users() {
       return;
     }
 
-    const newStatus = !user.is_active;
+    const newStatus = !user.is_active; 
     // prevent the administrator from accidentally disabling their own account
-
-    const action = newStatus ? "activate" : "deactivate";
-
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this user?`
-    );
-
-    if (!confirmed) {
-      return;
-    }
 
     try {
       const token = getToken();
@@ -278,30 +284,74 @@ export default function Users() {
         }),
       });
 
+
+      if (response.status === 401) {
+        throw new Error(
+          "Authentication failed. Please log out and log in again."
+        );
+      }
+
       const data = await response.json();
+
+      console.log("Response status:", response.status);
+      console.log("Response data:", data);
 
       if (!response.ok || data.status !== "success") {
         throw new Error(data.message || "Failed to update status.");
       }
 
-      alert("User status updated successfully.");
+      // Update the user status on the page
+      setUsers((previousUsers) =>
+        previousUsers.map((item) =>
+          item.id === user.id
+            ? { ...item, is_active: newStatus }
+            : item
+        )
+      );
 
-      window.location.reload();
+      // Display success notification
+      showNotification("User status updated successfully.");
 
     } catch (err) {
       alert(err.message);
     }
   }
 
+  
+  // Display notification message
+  function showNotification(message) {
+    setNotification(message);
+  }
+
 
 // {/* Page heading and Add New User button */}
   return (
     <Page title="User management" crumbs={["Administration", "User management"]}>
-      <div className="um-heading">
-        <div>
-          <h1>User management</h1>
-          <p>Manage your team's details and control access.</p>
-        </div>
+      <div className="um">
+
+        {/* Success notification */}
+        {notification && (
+          <div className="um-toast" role="status">
+            <div>
+              <strong>Success</strong>
+              <p>{notification}</p>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Close notification"
+              onClick={() => setNotification("")}
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        <div className="um-heading">
+          <div>
+            <h1>User management</h1>
+            <p>Manage your team's details and control access.</p>
+          </div>
 
         <button
           type="button"
@@ -436,7 +486,10 @@ export default function Users() {
 
                     <button
                       type="button"
-                      onClick={() => toggleUserStatus(user)}
+                      onClick={() => setConfirmUser(user)}
+                      disabled={
+                        String(getUser()?.user_id) === String(user.id)
+                      }
                     >
                       {user.is_active ? "Deactivate" : "Activate"}
                     </button>
@@ -628,7 +681,65 @@ export default function Users() {
           </form>
         </div>
       )}
-      
+
+      {/* Activate and deactivate confirmation */}
+      {confirmUser && (
+        <div className="um-overlay">
+          <div
+            className="um-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+          >
+            <h2 id="confirm-title">
+              {confirmUser.is_active
+                ? "Deactivate User"
+                : "Activate User"}
+            </h2>
+
+            <p>
+              Are you sure you want to{" "}
+              {confirmUser.is_active
+                ? "deactivate"
+                : "activate"}{" "}
+              <strong>{confirmUser.full_name}</strong>?
+            </p>
+
+            <p>
+              {confirmUser.is_active
+                ? "This user will no longer be able to log in."
+                : "This user will be able to log in again."}
+            </p>
+
+            <div className="um-form-actions">
+              <button
+                type="button"
+                onClick={() => setConfirmUser(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className={
+                  confirmUser.is_active
+                    ? "um-danger"
+                    : "um-primary"
+                }
+                onClick={() => {
+                  toggleUserStatus(confirmUser);
+                  setConfirmUser(null);
+                }}
+              >
+                {confirmUser.is_active
+                  ? "Deactivate"
+                  : "Activate"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      </div>
     </Page>
   );
 }
