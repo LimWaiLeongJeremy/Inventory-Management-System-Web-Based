@@ -22,6 +22,7 @@ export default function Users() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [confirmUser, setConfirmUser] = useState(null);
   const [notification, setNotification] = useState("");
+  const [notificationType, setNotificationType] = useState("success");
 
 
   // Fetch users from Flask
@@ -97,13 +98,6 @@ export default function Users() {
   ).length;
 
 
-  // Search users by full name or username
-  // const filteredUsers = users.filter((user) =>
-  //   (user.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
-  //   (user.username || "").toLowerCase().includes(search.toLowerCase())
-  // );
-
-
   // Search and filter users
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
@@ -117,6 +111,7 @@ export default function Users() {
 
     return matchesSearch && matchesStatus;
   });
+
 
   // Sort users alphabetically
   filteredUsers.sort((a, b) => {
@@ -163,15 +158,32 @@ export default function Users() {
         throw new Error(data.message || "Failed to create user.");
       }
 
-      alert("User created successfully.");
 
+      // Fetch the updated user list
+      const userResponse = await fetch("/api/user/list", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const userData = await userResponse.json();
+
+      if (userResponse.ok && Array.isArray(userData.data)) {
+        setUsers(userData.data);
+      } else {
+        alert("User created, but the list could not refresh. Please refresh manually.");
+      }
+
+      // Clear and close the form
       setFullName("");
       setUsername("");
       setPassword("");
       setRole("user");
       setShowAddForm(false);
 
-      window.location.reload();
+      // Display success notification
+      showNotification("User created successfully.");
 
     } catch (err) {
       setError(err.message);
@@ -202,6 +214,7 @@ export default function Users() {
     setShowViewForm(false);
     setShowEditForm(true);
   }
+
 
   // UPDATE existing user
   async function updateUser(e) {
@@ -237,17 +250,33 @@ export default function Users() {
         throw new Error(data.message || "Failed to update user.");
       }
 
-      alert("User updated successfully.");
 
+      // Update the user details on the page
+      setUsers((previousUsers) =>
+        previousUsers.map((item) =>
+          item.id === selectedUser.id
+            ? {
+              ...item,
+              full_name: fullName,
+              username: username,
+              role: role,
+            }
+            : item
+        )
+      );
+
+      // Close the edit form
       setShowEditForm(false);
       setSelectedUser(null);
 
-      window.location.reload();
+      // Display success notification
+      showNotification("User updated successfully.");
 
     } catch (err) {
       setError(err.message);
     }
   }
+
 
   // Activate or deactivate user account
   async function toggleUserStatus(user) {
@@ -284,7 +313,6 @@ export default function Users() {
         }),
       });
 
-
       if (response.status === 401) {
         throw new Error(
           "Authentication failed. Please log out and log in again."
@@ -313,14 +341,14 @@ export default function Users() {
       showNotification("User status updated successfully.");
 
     } catch (err) {
-      alert(err.message);
+      showNotification(err.message, "error");
     }
   }
 
-  
-  // Display notification message
-  function showNotification(message) {
+  // Display success or error notification
+  function showNotification(message, type = "success") {
     setNotification(message);
+    setNotificationType(type);
   }
 
 
@@ -329,11 +357,20 @@ export default function Users() {
     <Page title="User management" crumbs={["Administration", "User management"]}>
       <div className="um">
 
-        {/* Success notification */}
+        {/* Success and error notification */}
         {notification && (
-          <div className="um-toast" role="status">
+          <div
+            className={
+              notificationType === "error"
+                ? "um-toast um-toast-error"
+                : "um-toast"
+            }
+            role={notificationType === "error" ? "alert" : "status"}
+          >
             <div>
-              <strong>Success</strong>
+              <strong>
+                {notificationType === "error" ? "Error" : "Success"}
+              </strong>
               <p>{notification}</p>
             </div>
 

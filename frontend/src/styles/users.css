@@ -426,6 +426,15 @@
 }
 
 
+/* Error notification */
+.um-toast-error {
+    border-left-color: #d94d47;
+}
+
+.um-toast-error strong {
+    color: #d94d47;
+}
+
 /* Responsive layout */
 
 /* @media (max-width: 1250px) {
