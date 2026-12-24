@@ -1,4 +1,5 @@
 import Page from "../components/Page.jsx";
+import Icon from "../components/Icon.jsx";
 import { useEffect, useState } from "react";
 import "../styles/users.css";
 import { getToken, getUser } from "../auth/auth.js";
@@ -8,6 +9,7 @@ export default function Users() {
   const [users, setUsers] = useState([]);   // State variables
   const [search, setSearch] = useState(""); // ""
   const [statusFilter, setStatusFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("asc");
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -100,16 +102,31 @@ export default function Users() {
 
   // Search and filter users
   const filteredUsers = users.filter((user) => {
+    const searchText = search.toLowerCase().trim();
+
+    const roleName =
+      user.role === "admin"
+        ? "Administrator"
+        : user.role === "user"
+          ? "Worker"
+          : user.role || "";
+
     const matchesSearch =
-      (user.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
-      (user.username || "").toLowerCase().includes(search.toLowerCase());
+      (user.full_name || "").toLowerCase().includes(searchText) ||
+      (user.username || "").toLowerCase().includes(searchText) ||
+      (user.role || "").toLowerCase().includes(searchText) ||
+      roleName.toLowerCase().includes(searchText);
 
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "active" && user.is_active === true) ||
       (statusFilter === "inactive" && user.is_active === false);
 
-    return matchesSearch && matchesStatus;
+    const matchesRole =
+      roleFilter === "all" ||
+      user.role === roleFilter;
+
+    return matchesSearch && matchesStatus && matchesRole;
   });
 
 
@@ -351,6 +368,16 @@ export default function Users() {
     setNotificationType(type);
   }
 
+  // Generate user initials
+  function getInitials(name) {
+    return (name || "")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join("")
+      .toUpperCase();
+  }
 
 // {/* Page heading and Add New User button */}
   return (
@@ -410,372 +437,457 @@ export default function Users() {
           + Add New User
         </button>
       </div>
-
-      {/* User statistics */}
-      <div className="um-stats">
-        <div className="um-stat">
-          <p>Total Users</p>
-          <h2>{totalUsers}</h2>
-        </div>
-
-        <div className="um-stat">
-          <p>Active Users</p>
-          <h2>{activeUsers}</h2>
-        </div>
-
-        <div className="um-stat">
-          <p>Inactive Users</p>
-          <h2>{inactiveUsers}</h2>
-        </div>
-      </div>
-
-      {/* Filter users by status */}
-      <div className="um-tabs">
-        <button
-          type="button"
-          className={statusFilter === "all" ? "active" : ""}
-          onClick={() => setStatusFilter("all")}
-        >
-          All Users
-        </button>
-
-        <button
-          type="button"
-          className={statusFilter === "active" ? "active" : ""}
-          onClick={() => setStatusFilter("active")}
-        >
-          Active
-        </button>
-
-        <button
-          type="button"
-          className={statusFilter === "inactive" ? "active" : ""}
-          onClick={() => setStatusFilter("inactive")}
-        >
-          Inactive
-        </button>
-      </div>
-
-      {/* Search users */}
-      <div className="um-search">
-        <input
-          type="text"
-          placeholder="Search users..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      {/* Sort users */}
-      <div className="um-sort">
-        <select
-          value={sortOrder}
-          onChange={(e) => setSortOrder(e.target.value)}
-        >
-          <option value="asc">Name (A-Z)</option>
-          <option value="desc">Name (Z-A)</option>
-        </select>
-      </div>
-
-      {/* User table */}
-      <div className="um-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Full Name</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {filteredUsers.length > 0 ? (
-              filteredUsers.map((user) => (
-                <tr key={user.id}>
-                  <td>{user.full_name}</td>
-                  <td>{user.username}</td>
-                  <td>{user.role}</td>
-                  <td>
-                    <span
-                      className={user.is_active
-                        ? "um-status um-active"
-                        : "um-status um-inactive"}
-                    >
-                      {user.is_active ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => viewUser(user)}
-                    >
-                      View
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => editUser(user)}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setConfirmUser(user)}
-                      disabled={
-                        String(getUser()?.user_id) === String(user.id)
-                      }
-                    >
-                      {user.is_active ? "Deactivate" : "Activate"}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={5}>No matching users found.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Add new user form */}
-      {showAddForm && (
-        <div className="um-panel">
-          <h2>Add New User</h2>
-          <p>Enter the new user's details.</p>
-
-          <form onSubmit={addUser}>
-
-            <label>Full Name</label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Enter full name"
-              required
-            />
-
-            <label>Username</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter username"
-              required
-            />
-
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              minLength={8}
-              required
-            />
-
-            <label>Role</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="user">Worker</option>
-              <option value="supervisor">Supervisor</option>
-              <option value="admin">Administrator</option>
-            </select>
-
-            {error && (
-              <p className="um-error">{error}</p>
-            )}
-
-            <div className="um-form-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAddForm(false);
-                  setFullName("");
-                  setUsername("");
-                  setPassword("");
-                  setRole("user");
-                  setError("");
-                }}
-              >
-                Cancel
-              </button>
-
-              <button type="submit" className="um-primary">
-                Create User
-              </button>
+      
+        {/* User statistics */}
+        <div className="um-stats">
+          <div className="um-stat">
+            <div className="um-stat-heading">
+              <p>Total Users</p>
+              <Icon name="users" />
             </div>
+            <h2>{totalUsers}</h2>
+            <small>Total registered users</small>
+          </div>
 
-          </form>
-        </div>
-      )}
+          <div className="um-stat">
+            <div className="um-stat-heading">
+              <p>Active Users</p>
+              <Icon name="users" />
+            </div>
+            <h2>{activeUsers}</h2>
+            <small>Can sign in to the system</small>
+          </div>
 
-      {/* View user details */}
-      {showViewForm && selectedUser && (
-        <div className="um-panel">
-          <h2>View User Details</h2>
-          <p>Information about the selected user.</p>
-
-          <label>User ID</label>
-          <p>{selectedUser.id}</p>
-
-          <label>Full Name</label>
-          <p>{selectedUser.full_name}</p>
-
-          <label>Username</label>
-          <p>{selectedUser.username}</p>
-
-          <label>Role</label>
-          <p>{selectedUser.role}</p>
-
-          <label>Status</label>
-          <p>
-            {selectedUser.is_active ? "Active" : "Inactive"}
-          </p>
-
-          <label>Created Date</label>
-          <p>
-            {selectedUser.created_at
-              ? new Date(selectedUser.created_at).toLocaleDateString()
-              : "—"}
-          </p>
-
-          <div className="um-form-actions">
-            <button
-              type="button"
-              onClick={() => {
-                setShowViewForm(false);
-                setSelectedUser(null);
-              }}
-            >
-              Close
-            </button>
+          <div className="um-stat">
+            <div className="um-stat-heading">
+              <p>Inactive Users</p>
+              <Icon name="users" />
+            </div>
+            <h2>{inactiveUsers}</h2>
+            <small>System access is disabled</small>
           </div>
         </div>
-      )}
 
-      {/* Edit user form */}
-      {showEditForm && selectedUser && (
-        <div className="um-panel">
-          <h2>Edit User Details</h2>
-          <p>Update the selected user's information.</p>
-
-          <form onSubmit={updateUser}>
-
-            <label>Full Name</label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-            />
-
-            <label>Username</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-
-            <label>Role</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="user">Worker</option>
-              <option value="supervisor">Supervisor</option>
-              <option value="admin">Administrator</option>
-            </select>
-
-            {error && (
-              <p className="um-error">{error}</p>
-            )}
-
-            <div className="um-form-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowEditForm(false);
-                  setSelectedUser(null);
-                  setError("");
-                }}
-              >
-                Cancel
-              </button>
-
-              <button type="submit" className="um-primary">
-                Save Changes
-              </button>
-            </div>
-
-          </form>
-        </div>
-      )}
-
-      {/* Activate and deactivate confirmation */}
-      {confirmUser && (
-        <div className="um-overlay">
-          <div
-            className="um-confirm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirm-title"
+        {/* Filter users by status */}
+        <div className="um-tabs">
+          <button
+            type="button"
+            className={statusFilter === "all" ? "active" : ""}
+            onClick={() => setStatusFilter("all")}
           >
-            <h2 id="confirm-title">
-              {confirmUser.is_active
-                ? "Deactivate User"
-                : "Activate User"}
-            </h2>
+            All Users <span>{totalUsers}</span>
+          </button>
 
+          <button
+            type="button"
+            className={statusFilter === "active" ? "active" : ""}
+            onClick={() => setStatusFilter("active")}
+          >
+            Active <span>{activeUsers}</span>
+          </button>
+
+          <button
+            type="button"
+            className={statusFilter === "inactive" ? "active" : ""}
+            onClick={() => setStatusFilter("inactive")}
+          >
+            Inactive <span>{inactiveUsers}</span>
+          </button>
+        </div>
+
+        {/* Filter users by role */}
+        <div className="um-role-tabs">
+          <button
+            type="button"
+            className={roleFilter === "all" ? "active" : ""}
+            onClick={() => setRoleFilter("all")}
+          >
+            All Roles
+          </button>
+
+          <button
+            type="button"
+            className={roleFilter === "admin" ? "active" : ""}
+            onClick={() => setRoleFilter("admin")}
+          >
+            Administrator
+          </button>
+
+          <button
+            type="button"
+            className={roleFilter === "supervisor" ? "active" : ""}
+            onClick={() => setRoleFilter("supervisor")}
+          >
+            Supervisor
+          </button>
+
+          <button
+            type="button"
+            className={roleFilter === "user" ? "active" : ""}
+            onClick={() => setRoleFilter("user")}
+          >
+            Worker
+          </button>
+        </div>
+
+        {/* Search users */}
+        <div className="um-search">
+          <span className="um-search-icon" aria-hidden="true"></span>
+
+          <input
+            type="text"
+            placeholder="Search by name, username or role..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search users"
+          />
+        </div>
+
+        {/* Sort users */}
+        <div className="um-sort">
+          <select
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          >
+            <option value="asc">Name (A-Z)</option>
+            <option value="desc">Name (Z-A)</option>
+          </select>
+        </div>
+
+        {/* User table */}
+        <div className="um-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredUsers.length > 0 ? (
+                filteredUsers.map((user) => (
+                  <tr key={user.id}>
+                    <td>
+                      <div className="um-user-info">
+                        <div className="um-avatar">
+                          {getInitials(user.full_name)}
+                        </div>
+
+                        <div>
+                          <div className="um-user-name">
+                            {user.full_name}
+                          </div>
+
+                          <small className="um-user-id">
+                            USR-{String(user.id).padStart(3, "0")}
+                          </small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{user.username}</td>
+                    <td>{user.role}</td>
+                    <td>
+                      <span
+                        className={user.is_active
+                          ? "um-status um-active"
+                          : "um-status um-inactive"}
+                      >
+                        {user.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmUser(user)}
+                        disabled={
+                          String(getUser()?.user_id) === String(user.id)
+                        }
+                      >
+                        {user.is_active ? "Deactivate" : "Activate"}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="um-action-icon"
+                        title="View user"
+                        aria-label="View user"
+                        onClick={() => viewUser(user)}
+                      >
+                        <Icon name="eye" small />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="um-action-icon"
+                        title="Edit user"
+                        aria-label="Edit user"
+                        onClick={() => editUser(user)}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="m16 3 5 5L8 21H3v-5L16 3z" />
+                          <path d="m13 6 5 5" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5}>No matching users found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Add new user form */}
+        {showAddForm && (
+          <div className="um-panel">
+            <h2>Add New User</h2>
+            <p>Enter the new user's details.</p>
+
+            <form onSubmit={addUser}>
+
+              <label>Full Name</label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter full name"
+                required
+              />
+
+              <label>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+                required
+              />
+
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                minLength={8}
+                required
+              />
+
+              <label>Role</label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="user">Worker</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="admin">Administrator</option>
+              </select>
+
+              {error && (
+                <p className="um-error">{error}</p>
+              )}
+
+              <div className="um-form-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setFullName("");
+                    setUsername("");
+                    setPassword("");
+                    setRole("user");
+                    setError("");
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="um-primary">
+                  Create User
+                </button>
+              </div>
+
+            </form>
+          </div>
+        )}
+
+        {/* View user details */}
+        {showViewForm && selectedUser && (
+          <div className="um-panel">
+            <h2>View User Details</h2>
+            <p>Information about the selected user.</p>
+
+            <label>User ID</label>
+            <p>{selectedUser.id}</p>
+
+            <label>Full Name</label>
+            <p>{selectedUser.full_name}</p>
+
+            <label>Username</label>
+            <p>{selectedUser.username}</p>
+
+            <label>Role</label>
+            <p>{selectedUser.role}</p>
+
+            <label>Status</label>
             <p>
-              Are you sure you want to{" "}
-              {confirmUser.is_active
-                ? "deactivate"
-                : "activate"}{" "}
-              <strong>{confirmUser.full_name}</strong>?
+              {selectedUser.is_active ? "Active" : "Inactive"}
             </p>
 
+            <label>Created Date</label>
             <p>
-              {confirmUser.is_active
-                ? "This user will no longer be able to log in."
-                : "This user will be able to log in again."}
+              {selectedUser.created_at
+                ? new Date(selectedUser.created_at).toLocaleDateString()
+                : "—"}
             </p>
 
             <div className="um-form-actions">
               <button
                 type="button"
-                onClick={() => setConfirmUser(null)}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className={
-                  confirmUser.is_active
-                    ? "um-danger"
-                    : "um-primary"
-                }
                 onClick={() => {
-                  toggleUserStatus(confirmUser);
-                  setConfirmUser(null);
+                  setShowViewForm(false);
+                  setSelectedUser(null);
                 }}
               >
-                {confirmUser.is_active
-                  ? "Deactivate"
-                  : "Activate"}
+                Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Edit user form */}
+        {showEditForm && selectedUser && (
+          <div className="um-panel">
+            <h2>Edit User Details</h2>
+            <p>Update the selected user's information.</p>
+
+            <form onSubmit={updateUser}>
+
+              <label>Full Name</label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
+
+              <label>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+
+              <label>Role</label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="user">Worker</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="admin">Administrator</option>
+              </select>
+
+              {error && (
+                <p className="um-error">{error}</p>
+              )}
+
+              <div className="um-form-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditForm(false);
+                    setSelectedUser(null);
+                    setError("");
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="um-primary">
+                  Save Changes
+                </button>
+              </div>
+
+            </form>
+          </div>
+        )}
+
+        {/* Activate and deactivate confirmation */}
+        {confirmUser && (
+          <div className="um-overlay">
+            <div
+              className="um-confirm"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="confirm-title"
+            >
+              <h2 id="confirm-title">
+                {confirmUser.is_active
+                  ? "Deactivate User"
+                  : "Activate User"}
+              </h2>
+
+              <p>
+                Are you sure you want to{" "}
+                {confirmUser.is_active
+                  ? "deactivate"
+                  : "activate"}{" "}
+                <strong>{confirmUser.full_name}</strong>?
+              </p>
+
+              <p>
+                {confirmUser.is_active
+                  ? "This user will no longer be able to log in."
+                  : "This user will be able to log in again."}
+              </p>
+
+              <div className="um-form-actions">
+                <button
+                  type="button"
+                  onClick={() => setConfirmUser(null)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  className={
+                    confirmUser.is_active
+                      ? "um-danger"
+                      : "um-primary"
+                  }
+                  onClick={() => {
+                    toggleUserStatus(confirmUser);
+                    setConfirmUser(null);
+                  }}
+                >
+                  {confirmUser.is_active
+                    ? "Deactivate"
+                    : "Activate"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Page>
   );

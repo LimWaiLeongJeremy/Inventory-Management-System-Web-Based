@@ -435,6 +435,159 @@
     color: #d94d47;
 }
 
+
+/* Statistics card heading */
+.um-stat-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #81909b;
+}
+
+.um-stat-heading p {
+    margin: 0 0 10px;
+}
+
+.um-stat small {
+    display: block;
+    font-size: 11px;
+    color: #81909b;
+    margin-top: 8px;
+}
+
+
+/* User count beside filter tabs */
+.um-tabs button span {
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+
+/* Search icon */
+.um-search {
+    position: relative;
+}
+
+.um-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid #81909b;
+    border-radius: 50%;
+    transform: translateY(-60%);
+    pointer-events: none;
+}
+
+.um-search-icon::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 1.5px;
+    background: #81909b;
+    right: -5px;
+    bottom: -3px;
+    transform: rotate(45deg);
+}
+
+.um-search input {
+    padding-left: 35px;
+}
+
+
+/* Role filtering tabs */
+.um-role-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.um-role-tabs button {
+    background: white;
+    border: 1px solid #dce3e7;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #81909b;
+    cursor: pointer;
+}
+
+.um-role-tabs button.active {
+    background: #e5f5f1;
+    border-color: #07877f;
+    color: #07877f;
+    font-weight: 600;
+}
+
+.um-role-tabs button:hover {
+    color: #07877f;
+    border-color: #07877f;
+}
+
+/* Wider search box */
+.um-search input {
+    width: 320px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* User information */
+.um-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* User avatar */
+.um-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e5eeeb;
+    color: #65747e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+/* User full name */
+.um-user-name {
+    font-weight: 550;
+}
+
+/* User ID */
+.um-user-id {
+    display: block;
+    font-size: 10px;
+    color: #81909b;
+    margin-top: 4px;
+}
+
+
+/* View and edit action icons */
+.um-table-wrap .um-action-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    vertical-align: middle;
+}
+
+.um-action-icon:hover {
+    background: #e5f5f1;
+    color: #07877f;
+}
+
+
 /* Responsive layout */
 
 /* @media (max-width: 1250px) {
