@@ -10,13 +10,17 @@ export default function Users() {
   const [search, setSearch] = useState(""); // ""
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const usersPerPage = 8;
   const [sortOrder, setSortOrder] = useState("asc");
   const [showAddForm, setShowAddForm] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState("user");
+  const [isActive, setIsActive] = useState(true);
 
   const [error, setError] = useState("");
   const [showViewForm, setShowViewForm] = useState(false);
@@ -88,6 +92,12 @@ export default function Users() {
   }, [notification]);
 
 
+  // Return to the first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, roleFilter, sortOrder]);
+
+
   // Calculate user statistics
   const totalUsers = users.length;
 
@@ -141,6 +151,23 @@ export default function Users() {
 
     return nameB.localeCompare(nameA);
   });
+
+
+  // Calculate pagination
+const totalPages = Math.max(
+  1,
+  Math.ceil(filteredUsers.length / usersPerPage)
+);
+
+const page = Math.min(currentPage, totalPages);
+
+const startIndex = (page - 1) * usersPerPage;
+const endIndex = startIndex + usersPerPage;
+
+const paginatedUsers = filteredUsers.slice(
+  startIndex,
+  endIndex
+);
 
 
   // CREATE a new user
@@ -224,6 +251,7 @@ export default function Users() {
     setFullName(user.full_name);
     setUsername(user.username);
     setRole(user.role);
+    setIsActive(user.is_active);
     setPassword("");
     setError("");
 
@@ -256,7 +284,7 @@ export default function Users() {
           full_name: fullName,
           username: username,
           role: role,
-          is_active: selectedUser.is_active,
+          is_active: isActive,
           must_change_password: selectedUser.must_change_password,
         }),
       });
@@ -277,6 +305,7 @@ export default function Users() {
               full_name: fullName,
               username: username,
               role: role,
+              is_active: isActive,
             }
             : item
         )
@@ -354,6 +383,13 @@ export default function Users() {
         )
       );
 
+      // Update the selected user's displayed status
+      setSelectedUser((previousUser) =>
+        previousUser && previousUser.id === user.id
+          ? { ...previousUser, is_active: newStatus }
+          : previousUser
+      );
+
       // Display success notification
       showNotification("User status updated successfully.");
 
@@ -429,6 +465,7 @@ export default function Users() {
             setFullName("");
             setUsername("");
             setPassword("");
+            setShowPassword(false);
             setRole("user");
 
             setShowAddForm(true);
@@ -469,7 +506,10 @@ export default function Users() {
         </div>
 
         {/* Filter users by status */}
-        <div className="um-tabs">
+        <div className="um-content">
+          <div className="um-list">
+
+            <div className="um-tabs">
           <button
             type="button"
             className={statusFilter === "all" ? "active" : ""}
@@ -568,8 +608,8 @@ export default function Users() {
             </thead>
 
             <tbody>
-              {filteredUsers.length > 0 ? (
-                filteredUsers.map((user) => (
+              {paginatedUsers.length > 0 ? (
+                paginatedUsers.map((user) => (
                   <tr key={user.id}>
                     <td>
                       <div className="um-user-info">
@@ -654,10 +694,112 @@ export default function Users() {
           </table>
         </div>
 
+        {/* Pagination */}
+        <div className="um-pagination">
+          <p>
+            Showing {filteredUsers.length === 0 ? 0 : startIndex + 1}
+            {" - "}
+            {Math.min(endIndex, filteredUsers.length)}
+            {" of "}
+            {filteredUsers.length} users
+          </p>
+
+          <div className="um-page-buttons">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={page === 1}
+              onClick={() => setCurrentPage(page - 1)}
+            >
+              ‹
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => (
+              <button
+                type="button"
+                key={index + 1}
+                className={page === index + 1 ? "active" : ""}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={page === totalPages}
+              onClick={() => setCurrentPage(page + 1)}
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+            {/* Action legend */}
+            <div className="um-legend">
+              <h3>Action Legend</h3>
+
+              <div className="um-legend-items">
+                <div className="um-legend-item">
+                  <Icon name="eye" small />
+                  <span>View Details</span>
+                </div>
+
+                <div className="um-legend-item">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m16 3 5 5L8 21H3v-5L16 3z" />
+                    <path d="m13 6 5 5" />
+                  </svg>
+                  <span>Edit User</span>
+                </div>
+
+                <div className="um-legend-item">
+                  <span className="um-status um-active">Activate</span>
+                  <span>Enable account</span>
+                </div>
+
+                <div className="um-legend-item">
+                  <span className="um-status um-inactive">Deactivate</span>
+                  <span>Disable account</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
         {/* Add new user form */}
         {showAddForm && (
           <div className="um-panel">
-            <h2>Add New User</h2>
+            <div className="um-panel-heading">
+              <h2>Add New User</h2>
+
+              <button
+                type="button"
+                className="um-close"
+                aria-label="Close add user panel"
+                onClick={() => {
+                  setShowAddForm(false);
+                  setFullName("");
+                  setUsername("");
+                  setPassword("");
+                  setShowPassword(false);
+                  setRole("user");
+                  setError("");
+                }}
+              >
+                ×
+              </button>
+            </div>
             <p>Enter the new user's details.</p>
 
             <form onSubmit={addUser}>
@@ -681,14 +823,29 @@ export default function Users() {
               />
 
               <label>Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                minLength={8}
-                required
-              />
+
+              <div className="um-password">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  minLength={8}
+                  required
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  <Icon name={showPassword ? "eye-off" : "eye"} />
+                </button>
+              </div>
+
+              <small className="um-password-hint">
+                Use at least 8 characters.
+              </small>
 
               <label>Role</label>
               <select
@@ -731,7 +888,21 @@ export default function Users() {
         {/* View user details */}
         {showViewForm && selectedUser && (
           <div className="um-panel">
-            <h2>View User Details</h2>
+            <div className="um-panel-heading">
+              <h2>View User Details</h2>
+
+              <button
+                type="button"
+                className="um-close"
+                aria-label="Close view user panel"
+                onClick={() => {
+                  setShowViewForm(false);
+                  setSelectedUser(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
             <p>Information about the selected user.</p>
 
             <label>User ID</label>
@@ -768,6 +939,21 @@ export default function Users() {
               >
                 Close
               </button>
+              <button
+                type="button"
+                className={selectedUser.is_active ? "um-danger" : "um-primary"}
+                disabled={String(getUser()?.user_id) === String(selectedUser.id)}
+                onClick={() => setConfirmUser(selectedUser)}
+              >
+                {selectedUser.is_active ? "Deactivate" : "Activate"}
+              </button>
+              <button
+                type="button"
+                className="um-primary"
+                onClick={() => editUser(selectedUser)}
+              >
+                Edit User
+              </button>
             </div>
           </div>
         )}
@@ -775,7 +961,22 @@ export default function Users() {
         {/* Edit user form */}
         {showEditForm && selectedUser && (
           <div className="um-panel">
-            <h2>Edit User Details</h2>
+            <div className="um-panel-heading">
+              <h2>Edit User Details</h2>
+
+              <button
+                type="button"
+                className="um-close"
+                aria-label="Close edit user panel"
+                onClick={() => {
+                  setShowEditForm(false);
+                  setSelectedUser(null);
+                  setError("");
+                }}
+              >
+                ×
+              </button>
+            </div>
             <p>Update the selected user's information.</p>
 
             <form onSubmit={updateUser}>
@@ -805,6 +1006,26 @@ export default function Users() {
                 <option value="supervisor">Supervisor</option>
                 <option value="admin">Administrator</option>
               </select>
+              
+              {/* Account status */}
+              <div className="um-status-toggle">
+                <div>
+                  <label>Active Account</label>
+                  <small>Allow this user to access the system.</small>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Active Account"
+                  aria-checked={isActive}
+                  className={isActive ? "um-switch active" : "um-switch"}
+                  disabled={String(getUser()?.user_id) === String(selectedUser.id)}
+                  onClick={() => setIsActive(!isActive)}
+                >
+                  <span></span>
+                </button>
+              </div>
 
               {error && (
                 <p className="um-error">{error}</p>
@@ -830,7 +1051,7 @@ export default function Users() {
             </form>
           </div>
         )}
-
+        </div>
         {/* Activate and deactivate confirmation */}
         {confirmUser && (
           <div className="um-overlay">

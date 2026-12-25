@@ -221,18 +221,15 @@
 
 /* User details panel */
 .um-panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 360px;
+    position: relative;
+    width: 320px;
     max-width: 100%;
-    height: 100vh;
+    flex-shrink: 0;
     box-sizing: border-box;
     background: white;
-    padding: 24px;
-    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.12);
-    overflow-y: auto;
-    z-index: 1000;
+    padding: 20px;
+    border: 1px solid #e8edef;
+    border-radius: 8px;
 }
 
 .um-panel h2 {
@@ -588,25 +585,251 @@
 }
 
 
-/* Responsive layout */
-
-/* @media (max-width: 1250px) {
-    .um-with-panel {
-        grid-template-columns: minmax(0, 1fr);
-    }
+/* Pagination */
+.um-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 15px;
+    background: white;
+    border: 1px solid #e8edef;
+    border-radius: 6px;
+    margin-top: 8px;
 }
 
-@media (max-width: 600px) {
-    .um-heading {
-        align-items: flex-start;
+.um-pagination p {
+    font-size: 12px;
+    color: #81909b;
+    margin: 0;
+}
+
+/* Pagination buttons */
+.um-page-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.um-page-buttons button {
+    width: 30px;
+    height: 30px;
+    background: white;
+    border: 1px solid #dce3e7;
+    border-radius: 4px;
+    color: #65747e;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.um-page-buttons button.active {
+    background: #e5f5f1;
+    border-color: #07877f;
+    color: #07877f;
+    font-weight: 600;
+}
+
+.um-page-buttons button:hover:not(:disabled) {
+    background: #e5f5f1;
+    color: #07877f;
+}
+
+.um-page-buttons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Password visibility */
+.um-password {
+    position: relative;
+}
+
+.um-password input {
+    padding-right: 40px;
+    margin-bottom: 0;
+}
+
+.um-password button {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #81909b;
+    cursor: pointer;
+}
+
+.um-password button:hover {
+    color: #07877f;
+}
+
+.um-password-hint {
+    display: block;
+    font-size: 11px;
+    color: #81909b;
+    margin-top: 6px;
+    margin-bottom: 18px;
+}
+
+
+/* Panel heading */
+.um-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.um-panel-heading h2 {
+    margin: 0;
+}
+
+/* Panel close button */
+.um-close {
+    background: transparent;
+    border: none;
+    color: #81909b;
+    font-size: 24px;
+    padding: 0 5px;
+    cursor: pointer;
+}
+
+.um-close:hover {
+    color: #25333d;
+}
+
+
+/* Disabled panel buttons */
+.um-form-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.um-form-actions {
+    flex-wrap: wrap;
+}
+
+
+/* Account status toggle */
+.um-status-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0;
+    border-top: 1px solid #e8edef;
+}
+
+.um-status-toggle label {
+    margin-bottom: 5px;
+}
+
+.um-status-toggle small {
+    font-size: 11px;
+    color: #81909b;
+}
+
+/* Toggle switch */
+.um-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    background: #cbd5e1;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.um-switch span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+
+.um-switch.active {
+    background: #07877f;
+}
+
+.um-switch.active span {
+    transform: translateX(20px);
+}
+
+.um-switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Side-by-side content layout */
+.um-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+}
+
+.um-list {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* Responsive user management layout */
+@media (max-width: 1100px) {
+    .um-content {
         flex-direction: column;
     }
 
-    .um-stats {
-        grid-template-columns: 1fr;
+    .um-list {
+        width: 100%;
     }
 
-    .um-tools {
-        flex-wrap: wrap;
+    .um-panel {
+        width: 100%;
     }
-} */
+}
+
+
+/* Action legend */
+.um-legend {
+    background: white;
+    border: 1px solid #e8edef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.um-legend h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: #25333d;
+    margin: 0 0 12px;
+}
+
+.um-legend-items {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.um-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #81909b;
+}
