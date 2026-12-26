@@ -85,6 +85,7 @@ export default function DashboardSupervisor() {
   const [activeTab, setActiveTab] = useState("All products");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
+  const [locationFilter, setLocationFilter] = useState("All locations");
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
@@ -95,6 +96,9 @@ export default function DashboardSupervisor() {
   const [selectedLocations, setSelectedLocations] = useState({});
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
 
   // Retrieve products from Flask API
@@ -379,35 +383,37 @@ async function loadProductLocations() {
     ...new Set(products.map((p) => p.category).filter(Boolean)),
   ];
 
-  // Group products by storage location
+  // Group products by individual storage location
   const locations = useMemo(() => {
     const grouped = {};
 
     products.forEach((product) => {
-      const name = product.location?.trim();
+      product.location_details?.forEach((detail) => {
+        const name = detail.location?.trim();
 
-      if (!name) return;
+        if (!name) return;
 
-      if (!grouped[name]) {
-        grouped[name] = {
-          name,
-          products: [],
-          quantity: 0,
-          zones: new Set(),
-          bins: new Set(),
-        };
-      }
+        if (!grouped[name]) {
+          grouped[name] = {
+            name,
+            products: [],
+            quantity: 0,
+            zones: new Set(),
+            bins: new Set(),
+          };
+        }
 
-      grouped[name].products.push(product);
-      grouped[name].quantity += Number(product.quantity) || 0;
+        grouped[name].products.push(product);
+        grouped[name].quantity += Number(detail.quantity) || 0;
 
-      if (product.zone) {
-        grouped[name].zones.add(product.zone);
-      }
+        if (detail.zone) {
+          grouped[name].zones.add(detail.zone);
+        }
 
-      if (product.bin) {
-        grouped[name].bins.add(product.bin);
-      }
+        if (detail.bin) {
+          grouped[name].bins.add(detail.bin);
+        }
+      });
     });
 
     return Object.values(grouped).map((location) => ({
@@ -431,17 +437,42 @@ async function loadProductLocations() {
     category === "All categories" ||
     product.category === category;
 
-    const status = String(product.status || "")
-      .trim()
-      .toLowerCase();
+      // Filter by location
+    const productLocations = String(product.location || "")
+      .split(",")
+      .map((location) => location.trim());
+
+    const matchesLocation =
+      locationFilter === "All locations" ||
+      productLocations.includes(locationFilter);
+
+    const status = String(product.status || "").trim().toLowerCase();
 
     const matchesTab =
       activeTab === "All products" ||
       (activeTab === "Low stock" && status === "low stock") ||
       (activeTab === "Out of stock" && status === "out of stock");
 
-    return matchesSearch && matchesCategory && matchesTab;
+    // Apply all filters together
+    return (matchesSearch &&
+      matchesCategory && 
+      matchesLocation && 
+      matchesTab);
   });
+
+  // Get unique locations from all products
+  const locationOptions = useMemo(() => {
+    return [
+      ...new Set(
+        products.flatMap((product) =>
+          String(product.location || "")
+            .split(",")
+            .map((location) => location.trim())
+            .filter(Boolean)
+        )
+      ),
+    ].sort();
+  }, [products]);
 
 
   // Select or deselect individual products
@@ -453,28 +484,37 @@ async function loadProductLocations() {
     );
   }
 
-  // Select all currently filtered products
+  // Pagination
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const currentProducts = filteredProducts.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  // Select all products on the current page
   function toggleAll() {
-    const allSelected = filteredProducts.every(
+    const allSelected = currentProducts.every(
       (p) => selectedProducts.includes(p.sku)
     );
 
     if (allSelected) {
       setSelectedProducts((previous) =>
         previous.filter(
-          (sku) => !filteredProducts.some((p) => p.sku === sku)
+          (sku) => !currentProducts.some((p) => p.sku === sku)
         )
       );
     } else {
       setSelectedProducts((previous) => [
         ...new Set([
           ...previous,
-          ...filteredProducts.map((p) => p.sku),
+          ...currentProducts.map((p) => p.sku),
         ]),
       ]);
     }
   }
-
 
 
 
@@ -654,6 +694,20 @@ async function loadProductLocations() {
                   ))}
                 </select>
 
+                {/* Location filter */}
+                <select
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value)}
+                >
+                  <option value="All locations">All locations</option>
+
+                  {locationOptions.map((location) => (
+                    <option key={location} value={location}>
+                      {location}
+                    </option>
+                  ))}
+                </select>
+
                 <div className="heading-actions">
                   <button
                     className="btn-delete"
@@ -688,8 +742,8 @@ async function loadProductLocations() {
                         <input
                           type="checkbox"
                           checked={
-                          filteredProducts.length > 0 &&
-                          filteredProducts.every((p) =>
+                          currentProducts.length > 0 &&
+                          currentProducts.every((p) =>
                             selectedProducts.includes(p.sku)
                           )
                         }
@@ -709,7 +763,7 @@ async function loadProductLocations() {
 
                   <tbody>
 
-                    {filteredProducts.map((product) => {
+                    {currentProducts.map((product) => {
                       const status = getStockStatus(product);
 
                       return (
@@ -782,10 +836,40 @@ async function loadProductLocations() {
 
               <div className="catalog-footer">
                 <span>
-                  Showing {filteredProducts.length} of {totalProducts} products
+                  Showing {filteredProducts.length === 0 ? 0 : startIndex + 1}
+                  {" - "}
+                  {Math.min(startIndex + itemsPerPage, filteredProducts.length)}
+                  {" of "}
+                  {filteredProducts.length} products
                   {" · "}
                   {selectedProducts.length} selected
                 </span>
+              </div>
+
+              <div className="pagination">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  disabled={currentPage === 1}
+                  aria-label="Previous page"
+                >
+                  <Icon name="chevron-left" />
+                </button>
+
+                <span>
+                  Page {currentPage} of {totalPages || 1}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentPage((page) => Math.min(totalPages, page + 1))
+                  }
+                  disabled={currentPage >= totalPages}
+                  aria-label="Next page"
+                >
+                  <Icon name="chevron-right" />
+                </button>
               </div>
 
             </section>
