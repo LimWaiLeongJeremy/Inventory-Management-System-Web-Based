@@ -1,0 +1,265 @@
+.stocktake-location {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 24px;
+}
+
+.stocktake-location-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.stocktake-location-header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stocktake-location-header h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.stocktake-location-header span {
+  font-size: 12px;
+  color: #888;
+}
+
+.stocktake-location-header small {
+  color: #b7791f;
+  background: #fff7e6;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.stocktake-location-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.stocktake-field,
+.stocktake-snapshot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stocktake-field label,
+.stocktake-snapshot label {
+  font-size: 12px;
+  color: #777;
+}
+
+.stocktake-field select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+  font-size: 13px;
+}
+
+.stocktake-snapshot strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stocktake-snapshot small {
+  font-size: 11px;
+  color: #999;
+}
+
+@media (max-width: 900px) {
+  .stocktake-location-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Stocktaking summary cards */
+.stocktake-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.summary-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.summary-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #777;
+  font-size: 13px;
+}
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #eef6f5;
+  color: #16877f;
+}
+
+.summary-card h2 {
+  margin: 16px 0 5px;
+  font-size: 27px;
+  font-weight: 600;
+  color: #222;
+}
+
+.summary-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #999;
+}
+
+@media (max-width: 900px) {
+  .stocktake-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .stocktake-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product counting section */
+.stocktake-products {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.stocktake-products-header {
+  margin-bottom: 20px;
+}
+
+.stocktake-products-header h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.stocktake-products-header p {
+  font-size: 12px;
+  color: #888;
+  margin: 0;
+}
+
+/* Table wrapper */
+.stocktake-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* Product table */
+.stocktake-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: fixed;
+}
+
+/* Table header */
+.stocktake-table th {
+  background: #f8fafc;
+  color: #777;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 13px 6px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: normal;
+}
+
+/* Table rows */
+.stocktake-table td {
+  padding: 13px 6px;
+  font-size: 13px;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+
+.stocktake-table td strong {
+  display: block;
+  font-weight: 500;
+}
+
+.stocktake-table td small {
+  display: block;
+  color: #999;
+  margin-top: 4px;
+}
+
+/* Physical count input */
+.stocktake-table input {
+  width: 70%;
+  padding: 9px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.variance-pending {
+  color: #999;
+}
+
+.variance-match {
+  color: #16845b;
+  font-weight: 600;
+}
+
+.variance-difference {
+  color: #d97706;
+  font-weight: 600;
+}
+
+/* Discrepancy reason dropdown */
+.discrepancy-select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+}
+
+/* Optional note input */
+.stocktake-table .discrepancy-note {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.discrepancy-select:disabled {
+  background: #f5f5f5;
+  color: #aaa;
+}
