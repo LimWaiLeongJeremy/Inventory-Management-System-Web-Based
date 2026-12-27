@@ -1,22 +1,265 @@
-/* Worker dashboard */
+/* Main worker dashboard */
+
 .worker-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
     width: 100%;
-    color: #25333d;
+    color: #263238;
 }
 
 /* Warehouse heading */
+
 .worker-heading {
-    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
 }
 
 .worker-heading h1 {
-    font-size: 25px;
-    font-weight: 650;
-    margin: 0 0 5px;
+    font-size: 28px;
+    margin: 0 0 6px;
 }
 
 .worker-heading p {
-    font-size: 12px;
-    color: #81909b;
+    color: #7b8589;
+    font-size: 13px;
     margin: 0;
+}
+
+
+/* Warehouse cards */
+
+.worker-warehouses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.worker-card {
+    background: white;
+    border: 1px solid #e7ebed;
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+    text-align: left;
+    color: #263238;
+    cursor: pointer;
+}
+
+.worker-card.active {
+    border-color: #078878;
+}
+
+.worker-card:hover {
+    border-color: #078878;
+}
+
+.worker-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.worker-card-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #eaf6f4;
+    color: #078878;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.worker-card-header h3 {
+    font-size: 13px;
+    margin: 0 0 4px;
+}
+
+.worker-card-header p {
+    font-size: 10px;
+    color: #899397;
+    margin: 0;
+}
+
+.worker-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 11px;
+    color: #899397;
+}
+
+.worker-card-footer {
+    text-align: right;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #078878;
+}
+
+/* Error message */
+
+.worker-error {
+    background: #fceced;
+    color: #b34e51;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    border: 1px solid #f5d1d3;
+}
+
+/* Responsive design */
+
+@media (max-width: 1100px) {
+    .worker-warehouses {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Warehouse count */
+
+.worker-heading h1 span {
+    font-size: 11px;
+    font-weight: normal;
+    color: #929a9d;
+    margin-left: 10px;
+}
+
+
+/* Zones and bins section */
+
+.worker-storage {
+    background: white;
+    border: 1px solid #e7ebed;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.worker-storage-heading {
+    padding: 16px;
+    border-bottom: 1px solid #edf0f1;
+}
+
+.worker-storage-heading h2 {
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.worker-storage-heading h2 span {
+    font-size: 11px;
+    font-weight: normal;
+    color: #929a9d;
+    margin-left: 10px;
+}
+
+.worker-storage-heading p {
+    font-size: 12px;
+    color: #899397;
+    margin: 0;
+}
+
+.worker-storage-content {
+    display: flex;
+    min-height: 300px;
+}
+
+/* Zones */
+
+.worker-zones {
+    width: 220px;
+    flex-shrink: 0;
+    background: #f8fafb;
+    padding: 14px;
+    border-right: 1px solid #edf0f1;
+}
+
+.worker-zone-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.worker-zone-heading h3 {
+    font-size: 12px;
+    margin: 0;
+}
+
+.worker-zone-heading span {
+    font-size: 11px;
+    color: #899397;
+}
+
+.worker-zone-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border: 1px solid #e7ebed;
+    border-radius: 7px;
+    padding: 12px;
+    margin-bottom: 10px;
+    color: #263238;
+    cursor: pointer;
+}
+
+.worker-zone-card.active {
+    background: #eaf6f4;
+    border-color: #078878;
+    color: #078878;
+}
+
+.worker-zone-card:hover {
+    border-color: #078878;
+}
+
+.worker-zone-card h4 {
+    font-size: 12px;
+    margin: 0 0 6px;
+}
+
+.worker-zone-card p {
+    font-size: 11px;
+    color: #899397;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Bins */
+
+.worker-bins {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+}
+
+.worker-bins h3 {
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.worker-bins p {
+    font-size: 12px;
+    color: #899397;
+}
+
+/* Responsive design */
+
+@media (max-width: 650px) {
+    .worker-storage-content {
+        flex-direction: column;
+    }
+
+    .worker-zones {
+        width: 100%;
+        box-sizing: border-box;
+        border-right: none;
+        border-bottom: 1px solid #edf0f1;
+    }
 }
