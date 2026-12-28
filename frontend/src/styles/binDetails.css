@@ -1,0 +1,185 @@
+/* Bin details heading */
+
+.bin-details-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.bin-details-heading h1 {
+    font-size: 25px;
+    margin: 0 0 6px;
+}
+
+/* Back to zones and bins button */
+
+.bin-back-button {
+    background: none;
+    border: none;
+    color: #078878;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.bin-back-button:hover {
+    text-decoration: underline;
+}
+
+
+/* Location, zone and bin cards */
+
+.bin-details-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bin-details-card {
+    background: white;
+    border: 1px solid #e7ebed;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.bin-details-card span {
+    font-size: 11px;
+    color: #899397;
+}
+
+.bin-details-card h3 {
+    font-size: 15px;
+    margin: 10px 0 8px;
+    color: #263238;
+}
+
+.bin-details-card p {
+    font-size: 12px;
+    color: #899397;
+    margin: 0 0 6px;
+}
+
+/* Location icon and name */
+
+.bin-location-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bin-location-name .icon {
+    color: #078878;
+}
+
+/* Selected bin card */
+
+.bin-details-card.selected {
+    background: #e5f5f1;
+    border-color: #9bcfc5;
+}
+
+.bin-details-card.selected h3 {
+    color: #078878;
+}
+
+/* Responsive design */
+
+@media (max-width: 650px) {
+    .bin-details-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Products section */
+.bd-products {
+    width: 100%;
+    margin-top: 24px;
+    background: white;
+    border: 1px solid #e8edef;
+    border-radius: 8px;
+    padding: 18px;
+    box-sizing: border-box;
+}
+
+.bd-products-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.bd-products-heading h2 {
+    font-size: 18px;
+    font-weight: 650;
+    margin: 0;
+    color: #25333d;
+}
+
+.bd-products-heading span {
+    font-size: 12px;
+    color: #81909b;
+}
+
+/* Products table */
+.bd-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.bd-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.bd-table-wrap th {
+    height: 32px;
+    background: #f8fafb;
+    color: #7b8993;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 0 12px;
+    border-bottom: 1px solid #e8edef;
+}
+
+.bd-table-wrap td {
+    height: 43px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 12px;
+    color: #35444e;
+    vertical-align: middle;
+}
+
+.bd-table-wrap tr:hover td {
+    background: #fbfcfc;
+}
+
+
+/* Stock status badges */
+.bd-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.bd-in-stock {
+    background: #e5f5f1;
+    color: #07877f;
+}
+
+.bd-low-stock {
+    background: #fff4e5;
+    color: #bb791b;
+}
+
+.bd-out-stock {
+    background: #fff0ef;
+    color: #d94d47;
+}
