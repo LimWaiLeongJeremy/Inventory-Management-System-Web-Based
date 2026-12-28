@@ -24,6 +24,7 @@ class Location:
 
 @dataclass
 class Zone:
+    zone_id: int
     zone: str
     location: str
     description: str

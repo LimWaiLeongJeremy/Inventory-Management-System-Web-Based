@@ -33,9 +33,25 @@ GET_LOC_EXIST = """
     ) AS location_exists;
 """
 
+# GET_ZONE_BY_LOC = """
+#     SELECT
+#         DISTINCT z.code zone,
+#         l.code location,
+#         z.description
+#     FROM
+#         locations l,
+#         zones z
+#     WHERE
+#         l.id = z.location_id
+#     AND
+#         l.code = %s
+#     ;
+# """
+
 GET_ZONE_BY_LOC = """
     SELECT
-        DISTINCT z.code zone,
+        DISTINCT z.id zone_id,
+        z.code zone,
         l.code location,
         z.description
     FROM
@@ -47,6 +63,7 @@ GET_ZONE_BY_LOC = """
         l.code = %s
     ;
 """
+
 
 GET_BIN_BY_ZONE = """
     SELECT 
