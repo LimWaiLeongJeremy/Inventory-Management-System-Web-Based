@@ -14,16 +14,25 @@
 import Page from "../components/Page.jsx";
 import { useEffect, useState } from "react";
 import { getToken } from "../auth/auth.js";
+import { useNavigate } from "react-router";
 import Icon from "../components/Icon.jsx";
 import "../styles/dashboard-worker.css";
 
 export default function DashboardWorker() {
+  const navigate = useNavigate();
   const [warehouses, setWarehouses] = useState([]);
   const [selectedWarehouse, setSelectedWarehouse] = useState(null);
   const [zones, setZones] = useState([]);
   const [selectedZone, setSelectedZone] = useState(null);
   const [zonesLoading, setZonesLoading] = useState(false);
   const [zonesError, setZonesError] = useState("");
+  const [bins, setBins] = useState([]);
+  const [binsLoading, setBinsLoading] = useState(false);
+  const [binsError, setBinsError] = useState("");
+  const [binSearch, setBinSearch] = useState("");
+  const [binSortOrder, setBinSortOrder] = useState("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const binsPerPage = 6;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -141,6 +150,87 @@ export default function DashboardWorker() {
   }, [selectedWarehouse]);
 
 
+  // Retrieve bins from Flask API
+  useEffect(() => {
+    setBins([]);
+    setBinsError("");
+    setBinsLoading(false);
+
+    if (!selectedWarehouse || !selectedZone) return;
+
+    if (selectedZone.location !== selectedWarehouse.location_code) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function fetchBins() {
+      try {
+        setBinsLoading(true);
+
+        const token = getToken();
+
+        if (!token) {
+          throw new Error("Please log in again.");
+        }
+
+        const response = await fetch(
+          `/api/${selectedWarehouse.location_code}/${selectedZone.zone_id}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
+        );
+
+        if (response.status === 401) {
+          throw new Error("Session expired. Please log in again.");
+        }
+
+        const data = await response.json();
+
+        console.log("Bin API response:", data);
+
+        if (!response.ok || data.status !== "success") {
+          throw new Error(data.data || "Unable to retrieve bins.");
+        }
+
+        const records = data.bins ?? data.locations;
+
+        if (!Array.isArray(records)) {
+          throw new Error("Invalid bin response.");
+        }
+
+        setBins(records);
+
+        console.log("Bins:", records);
+
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setBinsError(err.message);
+          console.error("Bin error:", err);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setBinsLoading(false);
+        }
+      }
+    }
+
+    fetchBins();
+
+    return () => controller.abort();
+  }, [selectedWarehouse, selectedZone]);
+
+
+  // Reset pagination when selection changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedWarehouse, selectedZone, binSearch, binSortOrder]);
+
+
   // Calculate warehouse statistics
   const totalWarehouses = warehouses.length;
 
@@ -148,6 +238,64 @@ export default function DashboardWorker() {
     (total, warehouse) => total + Number(warehouse.bin_count || 0),
     0
   );
+
+
+  // Search bins by code or description
+  const filteredBins = bins.filter((bin) => {
+    const searchText = binSearch.toLowerCase().trim();
+
+    return (
+      (bin.bin_code || "").toLowerCase().includes(searchText) ||
+      (bin.description || "").toLowerCase().includes(searchText)
+    );
+  });
+
+
+  // Sort bins by bin code
+  filteredBins.sort((a, b) => {
+    if (binSortOrder === "asc") {
+      return a.bin_code.localeCompare(b.bin_code);
+    }
+
+    return b.bin_code.localeCompare(a.bin_code);
+  });
+
+
+  // Calculate bin pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredBins.length / binsPerPage)
+  );
+
+  const page = Math.min(currentPage, totalPages);
+
+  const startIndex = (page - 1) * binsPerPage;
+
+  const paginatedBins = filteredBins.slice(
+    startIndex,
+    startIndex + binsPerPage
+  );
+
+  const firstBin = filteredBins.length === 0
+    ? 0
+    : startIndex + 1;
+
+  const lastBin = Math.min(
+    startIndex + binsPerPage,
+    filteredBins.length
+  );
+
+
+  // Open the selected bin details page
+  function openBinDetails(bin) {
+    navigate(`/bins/${bin.bin_code}`, {
+      state: {
+        warehouse: selectedWarehouse,
+        zone: selectedZone,
+        bin: bin,
+      },
+    });
+  }
 
 
   return (
@@ -282,8 +430,130 @@ export default function DashboardWorker() {
 
               {/* Bins section */}
               <div className="worker-bins">
-                <h3>{selectedZone?.zone || "Select a zone"}</h3>
-                <p>Bin information will be displayed here.</p>
+
+                <div className="worker-bins-heading">
+                  <h3>
+                    {selectedZone?.zone || "Select a zone"}
+                    <span>{bins.length} bins</span>
+                  </h3>
+                </div>
+
+                {/* Bin search */}
+                <div className="worker-bin-toolbar">
+                  <div className="worker-bin-search">
+                    <input
+                      type="text"
+                      placeholder="Search by bin name or code..."
+                      aria-label="Search bins"
+                      value={binSearch}
+                      onChange={(e) => setBinSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {binsLoading && <p>Loading bins...</p>}
+
+                {binsError && (
+                  <p className="worker-error">{binsError}</p>
+                )}
+
+                {!binsLoading && !binsError && (
+                  <div className="worker-table-wrapper">
+                    <table className="worker-bin-table">
+
+                      <thead>
+                        <tr>
+                          <th>
+                            <button
+                              type="button"
+                              className="worker-bin-sort"
+                              onClick={() =>
+                                setBinSortOrder(
+                                  binSortOrder === "asc" ? "desc" : "asc"
+                                )
+                              }
+                            >
+                              Bin name {binSortOrder === "asc" ? "↑" : "↓"}
+                            </button>
+                          </th>
+                          <th>Description</th>
+                          <th>Products</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {paginatedBins.map((bin) => (
+                          <tr key={bin.bin_id}>
+                            <td>
+                              <button
+                                type="button"
+                                className="worker-bin-name"
+                                onClick={() => openBinDetails(bin)}
+                              >
+                                <Icon name="package" small />
+                                {bin.bin_code}
+                              </button>
+                            </td>
+
+                            <td>{bin.description}</td>
+                            <td>—</td>
+                            <td>—</td>
+                          </tr>
+                        ))}
+
+                        {filteredBins.length === 0 && (
+                          <tr>
+                            <td colSpan={4} className="worker-empty-bins">
+                              No matching bins found.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+
+                    {/* Bin pagination */}
+                    <div className="worker-bin-pagination">
+
+                      <span>
+                        Showing {firstBin}-{lastBin} of {filteredBins.length} bins
+                      </span>
+
+                      <div className="worker-pagination-buttons">
+
+                        <button
+                          type="button"
+                          disabled={page === 1}
+                          onClick={() => setCurrentPage(page - 1)}
+                        >
+                          Previous
+                        </button>
+
+                        {Array.from({ length: totalPages }, (_, index) => (
+                          <button
+                            type="button"
+                            key={index + 1}
+                            className={page === index + 1 ? "active" : ""}
+                            aria-current={page === index + 1 ? "page" : undefined}
+                            onClick={() => setCurrentPage(index + 1)}
+                          >
+                            {index + 1}
+                          </button>
+                        ))}
+
+                        <button
+                          type="button"
+                          disabled={page === totalPages}
+                          onClick={() => setCurrentPage(page + 1)}
+                        >
+                          Next →
+                        </button>
+
+                      </div>
+                    </div>
+                  </div>
+                )}
+
               </div>
 
             </div>

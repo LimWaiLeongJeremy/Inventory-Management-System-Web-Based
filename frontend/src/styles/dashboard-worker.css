@@ -263,3 +263,174 @@
         border-bottom: 1px solid #edf0f1;
     }
 }
+
+
+/* Bins heading */
+
+.worker-bins-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.worker-bins-heading h3 {
+    font-size: 13px;
+    margin: 0;
+}
+
+.worker-bins-heading h3 span {
+    font-size: 11px;
+    font-weight: normal;
+    color: #899397;
+    margin-left: 10px;
+}
+
+/* Bins table */
+
+.worker-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.worker-bin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.worker-bin-table th {
+    background: #f8fafb;
+    color: #899397;
+    font-weight: normal;
+    padding: 12px;
+}
+
+.worker-bin-table td {
+    padding: 13px 12px;
+    border-top: 1px solid #edf0f1;
+}
+
+.worker-bin-table tr:hover td {
+    background: #f8fafb;
+}
+
+.worker-bin-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 11px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #394448;
+    cursor: pointer;
+}
+
+.worker-bin-name:hover {
+    color: #078878;
+    text-decoration: underline;
+}
+
+.worker-empty-bins {
+    text-align: center;
+    color: #899397;
+    padding: 30px;
+}
+
+
+/* Bin search */
+
+.worker-bin-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.worker-bin-search {
+    flex: 1;
+    min-width: 0;
+}
+
+.worker-bin-search input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e5e9eb;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 12px;
+    outline: none;
+}
+
+.worker-bin-search input:focus {
+    border-color: #078878;
+}
+
+
+/* Bin sorting */
+
+.worker-bin-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #899397;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.worker-bin-sort:hover {
+    color: #078878;
+}
+
+
+/* Bin pagination */
+
+.worker-bin-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 12px;
+    border-top: 1px solid #edf0f1;
+    color: #899397;
+    font-size: 11px;
+}
+
+.worker-pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.worker-pagination-buttons button {
+    background: white;
+    border: 1px solid #e5e9eb;
+    border-radius: 5px;
+    padding: 7px 10px;
+    color: #394448;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.worker-pagination-buttons button.active {
+    background: #eaf6f4;
+    border-color: #078878;
+    color: #078878;
+}
+
+.worker-pagination-buttons button:hover:not(:disabled) {
+    background: #eaf6f4;
+}
+
+.worker-pagination-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
