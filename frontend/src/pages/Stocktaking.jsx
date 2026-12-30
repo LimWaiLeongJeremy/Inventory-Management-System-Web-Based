@@ -37,17 +37,6 @@ export default function Stocktaking() {
     { id: 125, code: "B-02", zoneId: 6 },
   ];
 
-  const [selectedWarehouse, setSelectedWarehouse] = useState("7");
-  const [selectedZone, setSelectedZone] = useState("3");
-  const [selectedBin, setSelectedBin] = useState("all");
-
-  const filteredZones = zones.filter(
-    (zone) => String(zone.warehouseId) === selectedWarehouse
-  );
-
-  const filteredBins = bins.filter(
-    (bin) => String(bin.zoneId) === selectedZone
-  );
 
   // Temporary stocktaking product data
   const sampleProducts = [
@@ -83,8 +72,170 @@ export default function Stocktaking() {
 
   // Store physical counts entered by the user
   const [counts, setCounts] = useState({});
+  const [activeTab, setActiveTab] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [discrepancyReasons, setDiscrepancyReasons] = useState({});
   const [productNotes, setProductNotes] = useState({});
+  const [stocktakeNotes, setStocktakeNotes] = useState("");
+  const [savedMessage, setSavedMessage] = useState("");
+  const [showReview, setShowReview] = useState(false);
+
+  const [selectedWarehouse, setSelectedWarehouse] = useState("7");
+  const [selectedZone, setSelectedZone] = useState("3");
+  const [selectedBin, setSelectedBin] = useState("all");
+
+  const filteredZones = zones.filter(
+    (zone) => String(zone.warehouseId) === selectedWarehouse
+  );
+
+  const filteredBins = bins.filter(
+    (bin) => String(bin.zoneId) === selectedZone
+  );
+
+  // Count products with physical counts entered
+  const countedProducts = sampleProducts.filter(
+    (product) =>
+      counts[product.sku] !== undefined &&
+      counts[product.sku] !== ""
+  );
+
+  // Count products with discrepancies
+  const discrepancyCount = countedProducts.filter(
+    (product) =>
+      Number(counts[product.sku]) !== product.systemQuantity
+  ).length;
+
+  // Count products not yet counted
+  const notCountedCount =
+    sampleProducts.length - countedProducts.length;
+
+  const remainingProducts = notCountedCount;
+
+  const totalProducts = sampleProducts.length;
+
+  const allProductsCounted = remainingProducts === 0;
+
+
+  const filteredProducts = sampleProducts.filter((product) => {
+    const physicalCount = counts[product.sku];
+
+    const hasCount =
+      physicalCount !== undefined && physicalCount !== "";
+
+    const variance = hasCount
+      ? Number(physicalCount) - product.systemQuantity
+      : null;
+
+    // Filter by selected tab
+    if (activeTab === "discrepancies" && (!hasCount || variance === 0)) {
+      return false;
+    }
+
+    if (activeTab === "not-counted" && hasCount) {
+      return false;
+    }
+
+    // Search by product name or SKU
+    const search = searchTerm.toLowerCase().trim();
+
+    const matchesSearch =
+      product.name?.toLowerCase().includes(search) ||
+      product.sku?.toLowerCase().includes(search);
+
+    return matchesSearch;
+  });
+
+  const handleSaveProgress = () => {
+    setSavedMessage("Progress saved successfully!");
+
+    setTimeout(() => {
+      setSavedMessage("");
+    }, 3000);
+  };
+
+  const handleReview = () => {
+    if (notCountedCount > 0) {
+      return;
+    }
+
+    setShowReview(true);
+  };
+  const handleConfirmSubmission = () => {
+    setShowReview(false);
+    setSavedMessage("Stocktake submitted successfully! (Demo only)");
+  };
+
+  if (showReview) {
+    return (
+      <Page title="Review Stocktake" crumbs={["Workspace", "Stocktaking", "Review"]}>
+        <div className="stocktake-review">
+          <h2>Review stocktake</h2>
+
+          <p>
+            Please review your physical counts before confirming submission.
+          </p>
+
+          <div className="stocktake-review-summary">
+            <strong>Total products: {totalProducts}</strong>
+            <strong> Discrepancies: {discrepancyCount}</strong>
+          </div>
+
+          <table className="stocktake-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>System quantity</th>
+                <th>Physical count</th>
+                <th>Variance</th>
+                <th>Discrepancy reason</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {sampleProducts.map((product) => {
+                const physicalCount = Number(counts[product.sku]);
+                const variance = physicalCount - product.systemQuantity;
+
+                return (
+                  <tr key={product.sku}>
+                    <td>{product.name}</td>
+                    <td>{product.systemQuantity}</td>
+                    <td>{physicalCount}</td>
+                    <td>{variance > 0 ? `+${variance}` : variance}</td>
+                    <td>{variance !== 0? discrepancyReasons[product.sku] || "Not provided": "—"}</td>
+                    <td>{productNotes[product.sku] || "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          <h3>Stocktake notes</h3>
+          <p>{stocktakeNotes || "No additional notes."}</p>
+
+          <div className="stocktake-actions">
+            <button
+              type="button"
+              className="stocktake-save-btn"
+              onClick={() => setShowReview(false)}
+            >
+              Back to counting
+            </button>
+
+            <button
+              type="button"
+              className="stocktake-submit-btn"
+              onClick={handleConfirmSubmission}
+            >
+              Confirm Submission
+            </button>
+          </div>
+        </div>
+      </Page>
+    );
+  }
+
 
 
   return (
@@ -237,6 +388,40 @@ export default function Stocktaking() {
           </div>
         </div>
 
+        <div className="stocktake-tabs">
+          <button
+            className={activeTab === "all" ? "active" : ""}
+            onClick={() => setActiveTab("all")}
+          >
+            All Products <span>{sampleProducts.length}</span>
+          </button>
+
+          <button
+            className={activeTab === "discrepancies" ? "active" : ""}
+            onClick={() => setActiveTab("discrepancies")}
+          >
+            Discrepancies <span>{discrepancyCount}</span>
+          </button>
+
+          <button
+            className={activeTab === "not-counted" ? "active" : ""}
+            onClick={() => setActiveTab("not-counted")}
+          >
+            Not Counted <span>{notCountedCount}</span>
+          </button>
+        </div>
+
+        <div className="stocktake-search">
+          <Icon name="search" />
+
+          <input
+            type="text"
+            placeholder="Search by product name or SKU..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
         <div className="stocktake-table-wrapper">
           <table className="stocktake-table">
             <thead>
@@ -253,7 +438,7 @@ export default function Stocktaking() {
             </thead>
 
             <tbody>
-              {sampleProducts.map((product) => {
+              {filteredProducts.map((product) => {
                 const physicalCount = counts[product.sku];
 
                 const variance =
@@ -346,8 +531,82 @@ export default function Stocktaking() {
             </tbody>
           </table>
         </div>
-
       </section>
+
+      {/* Stocktake Notes */}
+      <section className="stocktake-notes">
+        <div className="stocktake-notes-header">
+          <div>
+            <h2>Stocktake notes</h2>
+            <p>
+              Add any additional comments or observations about this stocktake.
+            </p>
+          </div>
+        </div>
+
+        <textarea
+          placeholder="Enter additional notes here..."
+          value={stocktakeNotes}
+          onChange={(e) => setStocktakeNotes(e.target.value)}
+          rows="4"
+        />
+      </section>
+
+      {/* Stocktake Completion and Actions */}
+      <section className="stocktake-footer">
+        <div className="stocktake-completion">
+          <div className="completion-icon">
+            <Icon name="clipboard-check" />
+          </div>
+
+          <div>
+            <strong>
+              {remainingProducts === 0
+                ? "All products counted"
+                : `${remainingProducts} products remaining`}
+            </strong>
+
+            <p>
+              {allProductsCounted
+                ? "All physical counts are complete. Ready for review."
+                : `Complete all ${totalProducts} physical counts to submit.`}
+            </p>
+
+            <small>
+              System stock remains unchanged until submission.
+            </small>
+          </div>
+        </div>
+
+        <div className="stocktake-actions">
+          <button
+            type="button"
+            className="stocktake-save-btn"
+            onClick={handleSaveProgress}
+          >
+            <Icon name="save" />
+            Save Progress
+          </button>
+
+          <button
+            type="button"
+            className="stocktake-submit-btn"
+            disabled={!allProductsCounted}
+            onClick={handleReview}
+          >
+            Review & Submit
+            <Icon name="arrow-right" />
+          </button>
+        </div>
+      </section>
+      
+      {savedMessage && (
+        <div className="stocktake-message">
+          {savedMessage}
+        </div>
+      )}
+
     </Page>
+    
   );
 }

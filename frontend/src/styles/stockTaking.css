@@ -263,3 +263,229 @@
   background: #f5f5f5;
   color: #aaa;
 }
+
+.stocktake-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-top: 20px;
+  margin-bottom: 16px;
+}
+
+.stocktake-tabs button {
+  background: none;
+  border: none;
+  padding: 12px 4px;
+  font-size: 13px;
+  color: #888;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.stocktake-tabs button.active {
+  color: #16877f;
+  font-weight: 600;
+  border-bottom-color: #16877f;
+}
+
+.stocktake-tabs button:hover {
+  color: #16877f;
+}
+
+/* Tab count badges */
+.stocktake-tabs button span {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #f1f3f5;
+  color: #777;
+  font-size: 11px;
+}
+
+.stocktake-tabs button.active span {
+  background: #e5f3f1;
+  color: #16877f;
+}
+
+/* Search box */
+.stocktake-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 320px;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 0 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #999;
+}
+
+.stocktake-search input {
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  background: transparent;
+}
+
+
+/* Stocktake Notes */
+.stocktake-notes {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 24px;
+}
+
+.stocktake-notes-header h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.stocktake-notes-header p {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 16px;
+}
+
+.stocktake-notes textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.stocktake-notes textarea:focus {
+  border-color: #16877f;
+}
+
+/* Completion and Action Footer */
+.stocktake-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.stocktake-completion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.completion-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #eef6f5;
+  color: #16877f;
+  border-radius: 8px;
+}
+
+.stocktake-completion strong {
+  font-size: 14px;
+}
+
+.stocktake-completion p {
+  margin: 5px 0;
+  font-size: 12px;
+  color: #777;
+}
+
+.stocktake-completion small {
+  font-size: 11px;
+  color: #999;
+}
+
+.stocktake-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.stocktake-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.stocktake-actions .stocktake-save-btn {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #ddd;
+  color: #444;
+  width: 150px;
+  height: 42px;
+  justify-content: center;
+}
+
+.stocktake-save-btn .icon {
+  position: absolute;
+  left: 16px;
+}
+
+.stocktake-submit-btn {
+  background: #16877f;
+  border: 1px solid #16877f;
+  color: #ffffff;
+}
+
+.stocktake-submit-btn:disabled {
+  background: #b8cecb;
+  border-color: #b8cecb;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .stocktake-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stocktake-actions {
+    width: 100%;
+  }
+
+  .stocktake-actions button {
+    flex: 1;
+  }
+}
+
+.stocktake-message {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #eef6f5;
+  color: #16877f;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.stocktake-review p {
+  margin-bottom: 20px;
+}
