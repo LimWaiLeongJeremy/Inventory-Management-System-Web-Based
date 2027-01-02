@@ -34,7 +34,13 @@ export default function BinDetails() {
   const zone = location.state?.zone;
   const bin = location.state?.bin;
   const [products, setProducts] = useState([]);
+  const [productSearch, setProductSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const productsPerPage = 6;
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [productSortOrder, setProductSortOrder] = useState("asc");
+  const [productStatusFilter, setProductStatusFilter] = useState("all");
 
   // Check received information.
   console.log("Selected warehouse:", warehouse);
@@ -99,6 +105,73 @@ export default function BinDetails() {
     fetchProducts();
   }, [warehouse, zone, bin]);
 
+
+  // Calculate product status counts.
+  const totalProducts = products.length;
+
+  const inStockProducts = products.filter(
+    (product) => product.quantity > product.reorder_level
+  ).length;
+
+  const lowStockProducts = products.filter(
+    (product) =>
+      product.quantity > 0 &&
+      product.quantity <= product.reorder_level
+  ).length;
+
+  const outOfStockProducts = products.filter(
+    (product) => product.quantity === 0
+  ).length;
+
+
+  // Search and filter products.
+  const filteredProducts = products.filter((product) => {
+    const searchText = productSearch.toLowerCase().trim();
+
+    const matchesSearch =
+      (product.name || "").toLowerCase().includes(searchText) ||
+      (product.sku || "").toLowerCase().includes(searchText) ||
+      String(product.barcode ?? "").includes(searchText) ||
+      (product.category || "").toLowerCase().includes(searchText);
+
+    const matchesStatus =
+      productStatusFilter === "all" ||
+      (productStatusFilter === "in" &&
+        product.quantity > product.reorder_level) ||
+      (productStatusFilter === "low" &&
+        product.quantity > 0 &&
+        product.quantity <= product.reorder_level) ||
+      (productStatusFilter === "out" &&
+        product.quantity === 0);
+
+    return matchesSearch && matchesStatus;
+  });
+
+
+  // Sort products by name.
+  filteredProducts.sort((a, b) => {
+    if (productSortOrder === "asc") {
+      return a.name.localeCompare(b.name);
+    }
+
+    return b.name.localeCompare(a.name);
+  });
+
+
+  // Product pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / productsPerPage)
+  );
+
+  const page = Math.min(currentPage, totalPages);
+  const startIndex = (page - 1) * productsPerPage;
+  const endIndex = startIndex + productsPerPage;
+
+  const paginatedProducts = filteredProducts.slice(
+    startIndex,
+    endIndex
+  );
 
   return (
     <Page
@@ -171,19 +244,91 @@ export default function BinDetails() {
 
       </div>
       {/* Bin details will be displayed here. */}
-
       {/* Products stored in the selected bin */}
       <div className="bd-products">
         <div className="bd-products-heading">
           <h2>Products in this bin</h2>
-          <span>{products.length} products</span>
+          <span>
+            {filteredProducts.length}
+            {filteredProducts.length === 1 ? " product" : " products"}
+          </span>
+        </div>
+
+        {/* Product status filters */}
+        <div className="bd-status-tabs">
+          <button
+            type="button"
+            className={productStatusFilter === "all" ? "active" : ""}
+            onClick={() => {
+              setProductStatusFilter("all");
+              setCurrentPage(1);
+            }}
+          >
+            All Products <span>{totalProducts}</span>
+          </button>
+
+          <button
+            type="button"
+            className={productStatusFilter === "in" ? "active" : ""}
+            onClick={() => {
+              setProductStatusFilter("in");
+              setCurrentPage(1);
+            }}
+          >
+            In Stock <span>{inStockProducts}</span>
+          </button>
+
+          <button
+            type="button"
+            className={productStatusFilter === "low" ? "active" : ""}
+            onClick={() => {
+              setProductStatusFilter("low");
+              setCurrentPage(1);
+            }}
+          >
+            Low Stock <span>{lowStockProducts}</span>
+          </button>
+
+          <button
+            type="button"
+            className={productStatusFilter === "out" ? "active" : ""}
+            onClick={() => {
+              setProductStatusFilter("out");
+              setCurrentPage(1);
+            }}
+          >
+            Out of Stock <span>{outOfStockProducts}</span>
+          </button>
+        </div>
+
+        {/* Product search */}
+        <div className="bd-search">
+          <input
+            type="text"
+            placeholder="Search by name, SKU, barcode or category..."
+            aria-label="Search products"
+            value={productSearch}
+            onChange={(e) => {
+              setProductSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
         </div>
 
         <div className="bd-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Product Name</th>
+                <th
+                  className="product-sort-header"
+                  onClick={() => {
+                    setProductSortOrder(
+                      productSortOrder === "asc" ? "desc" : "asc"
+                    );
+                  }}
+                >
+                  Product Name {productSortOrder === "asc" ? "↑" : "↓"}
+                </th>
                 <th>SKU</th>
                 <th>Category</th>
                 <th>Quantity</th>
@@ -193,7 +338,7 @@ export default function BinDetails() {
             </thead>
 
             <tbody>
-              {products.map((product) => (
+              {paginatedProducts.map((product) => (
                 <tr key={product.barcode}>
                   <td>{product.name}</td>
                   <td>{product.sku}</td>
@@ -221,8 +366,54 @@ export default function BinDetails() {
                   </td>
                 </tr>
               ))}
+              {filteredProducts.length === 0 &&
+                (productSearch.trim() !== "" || productStatusFilter !== "all") && (
+                <tr>
+                  <td colSpan={6} className="bd-empty">
+                    No matching products found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
+          
+          {/* Product pagination */}
+          <div className="bd-pagination">
+            <span>
+              Showing {filteredProducts.length === 0 ? 0 : startIndex + 1}
+              -{Math.min(endIndex, filteredProducts.length)}
+              {" "}of {filteredProducts.length} products
+            </span>
+
+            <div className="bd-pagination-buttons">
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => setCurrentPage(page - 1)}
+              >
+                Previous
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => (
+                <button
+                  type="button"
+                  key={index + 1}
+                  className={page === index + 1 ? "active" : ""}
+                  onClick={() => setCurrentPage(index + 1)}
+                >
+                  {index + 1}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={page === totalPages}
+                onClick={() => setCurrentPage(page + 1)}
+              >
+                Next →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </Page>
